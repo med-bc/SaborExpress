@@ -5,12 +5,11 @@ import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
-import { AssetUrlPipe } from '../../../shared/asset-url.pipe';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [RouterLink, IconComponent, EmptyStateComponent, AssetUrlPipe],
+  imports: [RouterLink, IconComponent, EmptyStateComponent],
   templateUrl: './cart.component.html',
 })
 export class CartComponent {

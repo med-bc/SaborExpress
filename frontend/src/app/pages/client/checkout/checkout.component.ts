@@ -16,12 +16,11 @@ import {
 } from '../../../models/api.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { detectDeliveryZone } from '../../../shared/district-detection';
-import { AssetUrlPipe } from '../../../shared/asset-url.pipe';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [FormsModule, IconComponent, AssetUrlPipe],
+  imports: [FormsModule, IconComponent],
   templateUrl: './checkout.component.html',
 })
 export class CheckoutComponent implements OnInit {

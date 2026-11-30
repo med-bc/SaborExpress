@@ -6,12 +6,11 @@ import { ToastService } from '../../../services/toast.service';
 import { MenuCategory, Product } from '../../../models/api.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
-import { AssetUrlPipe } from '../../../shared/asset-url.pipe';
 
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [FormsModule, IconComponent, EmptyStateComponent, AssetUrlPipe],
+  imports: [FormsModule, IconComponent, EmptyStateComponent],
   templateUrl: './menu.component.html',
 })
 export class MenuComponent implements OnInit {

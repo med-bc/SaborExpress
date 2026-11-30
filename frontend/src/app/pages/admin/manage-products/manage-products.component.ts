@@ -4,12 +4,11 @@ import { CatalogService } from '../../../services/catalog.service';
 import { ToastService } from '../../../services/toast.service';
 import { MenuCategory, Product } from '../../../models/api.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
-import { AssetUrlPipe } from '../../../shared/asset-url.pipe';
 
 @Component({
   selector: 'app-manage-products',
   standalone: true,
-  imports: [FormsModule, IconComponent, AssetUrlPipe],
+  imports: [FormsModule, IconComponent],
   templateUrl: './manage-products.component.html',
 })
 export class ManageProductsComponent implements OnInit {
@@ -67,7 +66,7 @@ export class ManageProductsComponent implements OnInit {
     this.formCategory = this.categories()[0]?.name ?? 'Pizzas';
     this.formPrice = null;
     this.formDescription = '';
-    this.formImage = 'images/pizza-brasa.jpg';
+    this.formImage = '/images/pizza-brasa.jpg';
     this.formActive = true;
     this.formPopular = false;
     this.formError.set('');
