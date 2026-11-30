@@ -7,11 +7,12 @@ import { ToastService } from '../../../services/toast.service';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { DeliveryZone } from '../../../models/api.models';
 import { detectDeliveryZone } from '../../../shared/district-detection';
+import { AssetUrlPipe } from '../../../shared/asset-url.pipe';
 
 @Component({
   selector: 'app-auth-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent],
+  imports: [FormsModule, RouterLink, IconComponent, AssetUrlPipe],
   templateUrl: './auth-page.component.html',
 })
 export class AuthPageComponent implements OnInit {
