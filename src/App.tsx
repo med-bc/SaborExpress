@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react"
 
-type Role = "client" | "admin" | "ops" | "delivery"
+type Role = "guest" | "client" | "admin" | "ops" | "delivery"
 
 type View = "auth" | "menu" | "cart" | "checkout" | "orders" | "account" | "admin" | "ops" | "delivery" | "manage" | "categories" | "payments"
 
@@ -32,6 +32,8 @@ type Product = {
 type CartItem = { productId: number; quantity: number; selected?: boolean }
 
 type User = {
+  id: string
+
   name: string
   email: string
   phone: string
@@ -43,6 +45,8 @@ type User = {
 
 type Order = {
   id: string
+
+  userId?: string
 
   customer: string
 
@@ -137,7 +141,13 @@ const localImageByRemoteId: Record<string, string> = {
 
 const localProductImage = (image: string) => {
   const remoteId = image.match(/photo-(\d+)-/)?.[1]
-  return (remoteId && localImageByRemoteId[remoteId]) || image
+  const imagePath = (remoteId && localImageByRemoteId[remoteId]) || image
+
+  if (imagePath.startsWith("/")) {
+    return `${import.meta.env.BASE_URL}${imagePath.slice(1)}`
+  }
+
+  return imagePath
 }
 
 const normalizePaymentMethod = (method: string) => {
@@ -153,7 +163,14 @@ const normalizePaymentMethod = (method: string) => {
   return method
 }
 
+const createStableId = (prefix: string) =>
+  `${prefix}-${typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
+
 const demoClient: User = {
+  id: "client-demo",
+
   name: "Cliente Demo",
   email: "cliente@saborexpress.pe",
   phone: "999 888 777",
@@ -770,12 +787,16 @@ function AuthScreen({
   onRegister,
 
   onRecover,
+
+  onContinueAsGuest,
 }: {
   onLogin: (email: string, password: string) => Promise<string | null>
 
   onRegister: (user: User) => Promise<string | null>
 
   onRecover: (email: string, password: string) => Promise<string | null>
+
+  onContinueAsGuest: () => void
 }) {
   const [tab, setTab] = useState<"login" | "register">("login")
 
@@ -821,6 +842,14 @@ function AuthScreen({
         return
       }
 
+      if (!detectDistrict(form.address)) {
+        setError(
+          "La dirección debe incluir uno de los distritos disponibles.",
+        )
+
+        return
+      }
+
       if (form.password !== form.confirm) {
         setError("Las contraseñas no coinciden.")
 
@@ -828,6 +857,8 @@ function AuthScreen({
       }
 
       const result = await onRegister({
+        id: "",
+
         name: `${form.name.trim()} ${form.lastName.trim()}`,
 
         email: form.email.toLowerCase().trim(),
@@ -996,6 +1027,9 @@ function AuthScreen({
               </button>
             )}
           </form>
+          <Button type="button" variant="secondary" className="btn-full" onClick={onContinueAsGuest}>
+            Continuar como invitado
+          </Button>
           <div className="demo-note">
             <Icon name="info" size={18} />
             <div>
@@ -1084,8 +1118,10 @@ function AccountScreen({
 
   const addAddress = () => {
     const value = newAddress.trim()
-    if (value.length < 8) {
-      setAddressError("Ingresa una dirección válida.")
+    if (value.length < 8 || !detectDistrict(value)) {
+      setAddressError(
+        "Ingresa una dirección válida que incluya un distrito disponible.",
+      )
       return
     }
     setForm((current) => ({ ...current, addresses: [...current.addresses, value] }))
@@ -1117,6 +1153,13 @@ function AccountScreen({
 
     if (!addresses.length) {
       setError("Conserva al menos una dirección de entrega.")
+      return
+    }
+
+    if (addresses.some((address) => !detectDistrict(address))) {
+      setError(
+        "Cada dirección debe incluir uno de los distritos disponibles.",
+      )
       return
     }
 
@@ -1241,8 +1284,35 @@ function AccountScreen({
                       <em>Principal</em>
                     </label>
                   </div>
-                  <button type="button" className="icon-btn address-edit" aria-label={`Editar dirección ${index + 1}`} onClick={() => setEditingAddressIndex(index)}>
-                    <Icon name="edit" size={17} />
+                  <button
+                    type="button"
+                    className="icon-btn address-edit"
+                    aria-label={
+                      editingAddressIndex === index
+                        ? `Confirmar edición de dirección ${index + 1}`
+                        : `Editar dirección ${index + 1}`
+                    }
+                    onClick={() => {
+                      if (editingAddressIndex !== index) {
+                        setEditingAddressIndex(index)
+                        setError("")
+                        return
+                      }
+
+                      if (!detectDistrict(form.addresses[index])) {
+                        setError(
+                          "La dirección debe incluir uno de los distritos disponibles.",
+                        )
+                        return
+                      }
+
+                      setEditingAddressIndex(null)
+                    }}
+                  >
+                    <Icon
+                      name={editingAddressIndex === index ? "check" : "edit"}
+                      size={17}
+                    />
                   </button>
                   {form.addresses.length > 1 && (
                     <button
@@ -1371,6 +1441,8 @@ function Shell({
 
   onLogout,
 
+  onLogin,
+
   children,
 }: {
   role: Role
@@ -1384,6 +1456,8 @@ function Shell({
   onNavigate: (view: View) => void
 
   onLogout: () => void
+
+  onLogin: () => void
 
   children: ReactNode
 }) {
@@ -1405,7 +1479,9 @@ function Shell({
   ]
 
   const links =
-    role === "client"
+    role === "guest"
+      ? [{ view: "menu" as View, label: "Menú", icon: "utensils" }]
+      : role === "client"
       ? clientLinks
       : role === "admin"
         ? adminLinks
@@ -1436,7 +1512,7 @@ function Shell({
           className="logo-button"
           onClick={() =>
             go(
-              role === "client"
+              role === "guest" || role === "client"
                 ? "menu"
                 : role === "admin"
                   ? "admin"
@@ -1460,7 +1536,7 @@ function Shell({
           ))}
         </nav>
         <div className="top-actions">
-          {role === "client" && (
+          {(role === "client" || role === "guest") && (
             <button
               className="cart-button"
               onClick={() => go("cart")}
@@ -1470,30 +1546,38 @@ function Shell({
               {cartCount > 0 && <span>{cartCount}</span>}
             </button>
           )}
-          <div className="user-chip">
-            <span>
-              <Icon name="user" size={17} />
-            </span>
-            <div>
-              <strong>{userName.split(" ")[0]}</strong>
-              <small>
-                {role === "client"
-                  ? "Cliente"
-                  : role === "admin"
-                    ? "Administrador"
-                    : role === "delivery"
-                      ? "Delivery"
-                      : "Cocina"}
-              </small>
-            </div>
-          </div>
-          <button
-            className="icon-btn logout-button"
-            aria-label="Cerrar sesión"
-            onClick={onLogout}
-          >
-            <Icon name="logout" />
-          </button>
+          {role === "guest" ? (
+            <Button variant="secondary" className="btn-compact" onClick={onLogin}>
+              Iniciar sesión
+            </Button>
+          ) : (
+            <>
+              <div className="user-chip">
+                <span>
+                  <Icon name="user" size={17} />
+                </span>
+                <div>
+                  <strong>{userName.split(" ")[0]}</strong>
+                  <small>
+                    {role === "client"
+                      ? "Cliente"
+                      : role === "admin"
+                        ? "Administrador"
+                        : role === "delivery"
+                          ? "Delivery"
+                          : "Cocina"}
+                  </small>
+                </div>
+              </div>
+              <button
+                className="icon-btn logout-button"
+                aria-label="Cerrar sesión"
+                onClick={onLogout}
+              >
+                <Icon name="logout" />
+              </button>
+            </>
+          )}
         </div>
       </header>
       {mobileOpen && (
@@ -1506,23 +1590,29 @@ function Shell({
             <Icon name="close" />
           </button>
         </div>
-        <div className="drawer-user">
-          <div>
-            <Icon name="user" />
+        {role === "guest" ? (
+          <Button variant="secondary" className="btn-full" onClick={onLogin}>
+            Iniciar sesión
+          </Button>
+        ) : (
+          <div className="drawer-user">
+            <div>
+              <Icon name="user" />
+            </div>
+            <span>
+              <strong>{userName}</strong>
+              <small>
+                {role === "client"
+                  ? "Cliente"
+                  : role === "admin"
+                    ? "Administrador"
+                    : role === "delivery"
+                      ? "Personal de delivery"
+                      : "Personal de cocina"}
+              </small>
+            </span>
           </div>
-          <span>
-            <strong>{userName}</strong>
-            <small>
-              {role === "client"
-                ? "Cliente"
-                : role === "admin"
-                  ? "Administrador"
-                  : role === "delivery"
-                    ? "Personal de delivery"
-                    : "Personal de cocina"}
-            </small>
-          </span>
-        </div>
+        )}
         <nav>
           {links.map((link) => (
             <button
@@ -1534,17 +1624,19 @@ function Shell({
               {link.label}
             </button>
           ))}
-          {role === "client" && (
+          {(role === "client" || role === "guest") && (
             <button onClick={() => go("cart")}>
               <Icon name="cart" />
               Carrito <span className="nav-count">{cartCount}</span>
             </button>
           )}
         </nav>
-        <button className="drawer-logout" onClick={onLogout}>
-          <Icon name="logout" />
-          Cerrar sesión
-        </button>
+        {role !== "guest" && (
+          <button className="drawer-logout" onClick={onLogout}>
+            <Icon name="logout" />
+            Cerrar sesión
+          </button>
+        )}
       </aside>
       <div className="page-body">{children}</div>
     </div>
@@ -2550,14 +2642,18 @@ function Tracker({ status }: { status: OrderStatus }) {
 
 function OrdersScreen({
   orders,
+  userId,
   email,
   onMenu,
 }: {
   orders: Order[]
+  userId: string
   email: string
   onMenu: () => void
 }) {
-  const mine = orders.filter((order) => order.email === email)
+  const mine = orders.filter(
+    (order) => order.userId === userId || (!order.userId && order.email === email),
+  )
 
   const active = mine.filter((order) => order.status !== "Entregado")
 
@@ -3230,18 +3326,6 @@ function CategoriesScreen({
     setError("")
   }
 
-  const toggleVisibility = (method: string) => {
-    if (
-      !hiddenMethods.includes(method) &&
-      methods.filter((item) => !hiddenMethods.includes(item)).length === 1
-    ) {
-      setError("Debe existir al menos un método de pago visible.")
-      return
-    }
-    onToggle(method)
-    setError("")
-  }
-
   return (
     <main className="content narrow">
       <PageHeader
@@ -3383,6 +3467,18 @@ function PaymentMethodsScreen({
     setError("")
   }
 
+  const toggleVisibility = (method: string) => {
+    if (
+      !hiddenMethods.includes(method) &&
+      methods.filter((item) => !hiddenMethods.includes(item)).length === 1
+    ) {
+      setError("Debe existir al menos un método de pago visible.")
+      return
+    }
+    onToggle(method)
+    setError("")
+  }
+
   return (
     <main className="content narrow">
       <PageHeader
@@ -3491,7 +3587,12 @@ function ManageScreen({
   const submit = (event: FormEvent) => {
     event.preventDefault()
 
-    if (!form.name.trim() || !form.description.trim() || form.price <= 0) {
+    if (
+      !form.name.trim() ||
+      !form.description.trim() ||
+      !Number.isFinite(form.price) ||
+      form.price <= 0
+    ) {
       setError("Completa el nombre, la descripción y un precio mayor a 0.")
       return
     }
@@ -3611,7 +3712,7 @@ function ManageScreen({
                 label="Precio (S/)"
                 type="number"
                 min="0.01"
-                step="0.10"
+                step="0.01"
                 value={form.price || ""}
                 onChange={(e) =>
                   setForm({ ...form, price: Number(e.target.value) })
@@ -3704,8 +3805,6 @@ export default function App() {
     initialOrders,
   )
 
-  const [cart, setCart] = useStoredState<CartItem[]>("sabor-cart", [])
-
   const [session, setSession] = useStoredState<{
     role: Role
     email: string
@@ -3721,8 +3820,10 @@ export default function App() {
           : session.role === "delivery"
             ? "delivery"
             : "menu"
-      : "auth",
+      : "menu",
   )
+
+  const [authReturnView, setAuthReturnView] = useState<View | null>(null)
 
   const [confirmed, setConfirmed] = useState<Order | null>(null)
 
@@ -3742,6 +3843,8 @@ export default function App() {
       (session?.email === demoClient.email ? demoClient : null) || {
         name: session?.name || "",
 
+        id: session?.email ? `session:${session.email}` : "anonymous",
+
         email: session?.email || "",
 
         phone: "",
@@ -3755,28 +3858,63 @@ export default function App() {
     [session, users],
   )
 
+  useEffect(() => {
+    const migratedUsers = users.map((user) =>
+      user.id ? user : { ...user, id: createStableId("user") },
+    )
+    if (migratedUsers.some((user, index) => user.id !== users[index].id)) {
+      setUsers(migratedUsers)
+    }
+
+    const ordersToMigrate = orders.some(
+      (order) =>
+        !order.userId &&
+        migratedUsers.some((user) => user.email === order.email),
+    )
+    if (ordersToMigrate) {
+      setOrders((current) =>
+        current.map((order) => {
+          if (order.userId) return order
+          const owner = migratedUsers.find((user) => user.email === order.email)
+          return owner ? { ...order, userId: owner.id } : order
+        }),
+      )
+    }
+  }, [orders, setOrders, setUsers, users])
+
+  const [cart, setCart] = useStoredState<CartItem[]>(
+    `sabor-cart:${currentUser.id}`,
+    [],
+  )
+
   const login = async (email: string, password: string) => {
+    const continueTo = (defaultView: View) => {
+      const target = authReturnView || defaultView
+      setAuthReturnView(null)
+      setView(target)
+    }
+
     if (email === "admin@saborexpress.pe" && password === "admin123") {
       setSession({ role: "admin", email, name: "Administrador" })
-      setView("admin")
+      continueTo("admin")
       return null
     }
 
     if (email === "cocina@saborexpress.pe" && password === "cocina123") {
       setSession({ role: "ops", email, name: "Equipo de cocina" })
-      setView("ops")
+      continueTo("ops")
       return null
     }
 
     if (email === "delivery@saborexpress.pe" && password === "delivery123") {
       setSession({ role: "delivery", email, name: "Equipo de delivery" })
-      setView("delivery")
+      continueTo("delivery")
       return null
     }
 
     if (email === demoClient.email && password === demoClient.password) {
       setSession({ role: "client", email, name: demoClient.name })
-      setView("menu")
+      continueTo("menu")
       return null
     }
 
@@ -3792,7 +3930,7 @@ export default function App() {
       return "Correo o contraseña incorrectos"
 
     setSession({ role: "client", email: user.email, name: user.name })
-    setView("menu")
+    continueTo("menu")
     return null
   }
 
@@ -3800,10 +3938,15 @@ export default function App() {
     if (users.some((item) => item.email === user.email))
       return "El correo ya está registrado"
 
+    if (!detectDistrict(user.address)) {
+      return "La dirección debe incluir uno de los distritos disponibles."
+    }
+
     setUsers([
       ...users,
       {
         ...user,
+        id: user.id || createStableId("user"),
         password: await hashPassword(user.password),
         addresses: [user.address],
       },
@@ -3819,14 +3962,28 @@ export default function App() {
     )
       return "Ya existe una cuenta con este correo."
 
+    const phone = user.phone.replace(/\D/g, "")
+    if (
+      users.some(
+        (item) =>
+          item.email !== currentUser.email &&
+          item.phone.replace(/\D/g, "") === phone,
+      )
+    ) {
+      return "El número de celular ya está registrado por otro usuario."
+    }
+
     const updatedUser = user.password.length === 64
       ? user
       : { ...user, password: await hashPassword(user.password) }
 
+    const userExists = users.some((item) => item.email === currentUser.email)
     setUsers(
-      users.map((item) =>
-        item.email === currentUser.email ? updatedUser : item,
-      ),
+      userExists
+        ? users.map((item) =>
+            item.email === currentUser.email ? updatedUser : item,
+          )
+        : [...users, updatedUser],
     )
 
     setSession((current) =>
@@ -3852,10 +4009,13 @@ export default function App() {
   }
 
   const saveAddresses = (addresses: string[]) => {
+    const userExists = users.some((item) => item.email === currentUser.email)
     setUsers(
-      users.map((item) =>
-        item.email === currentUser.email ? { ...item, addresses } : item,
-      ),
+      userExists
+        ? users.map((item) =>
+            item.email === currentUser.email ? { ...item, addresses } : item,
+          )
+        : [...users, { ...currentUser, addresses }],
     )
   }
 
@@ -3887,6 +4047,8 @@ export default function App() {
     deliveryFee: number,
     payment: string,
     notes: string,
+    paymentReference?: string,
+    paymentDeadline?: string,
   ) => {
     const number =
       Math.max(
@@ -3905,6 +4067,8 @@ export default function App() {
 
     const order: Order = {
       id: `#ORD-${String(number).padStart(4, "0")}`,
+
+      userId: currentUser.id,
 
       customer: currentUser.name,
 
@@ -3998,29 +4162,48 @@ export default function App() {
 
   const logout = () => {
     setSession(null)
-    setView("auth")
+    setAuthReturnView(null)
+    setView("menu")
     setConfirmed(null)
+  }
+
+  const navigate = (target: View) => {
+    if (!session && (target === "checkout" || target === "orders" || target === "account")) {
+      setAuthReturnView(target === "checkout" ? "checkout" : "menu")
+      setView("auth")
+      return
+    }
+
+    setView(target)
   }
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
 
-  if (!session)
+  if (view === "auth" && !session)
     return (
       <AuthScreen
         onLogin={login}
         onRegister={register}
         onRecover={recoverPassword}
+        onContinueAsGuest={() => {
+          setAuthReturnView(null)
+          setView("menu")
+        }}
       />
     )
 
   return (
     <Shell
-      role={session.role}
-      userName={session.name}
+      role={session?.role || "guest"}
+      userName={session?.name || "Invitado"}
       view={view}
       cartCount={cartCount}
-      onNavigate={setView}
+      onNavigate={navigate}
       onLogout={logout}
+      onLogin={() => {
+        setAuthReturnView(null)
+        setView("auth")
+      }}
     >
       {view === "menu" && (
         <MenuScreen
@@ -4037,7 +4220,7 @@ export default function App() {
           cart={cart}
           onQuantity={quantity}
           onSelection={selection}
-          onNavigate={setView}
+          onNavigate={navigate}
         />
       )}
       {view === "checkout" && (
@@ -4052,14 +4235,15 @@ export default function App() {
           hiddenPaymentMethods={hiddenPaymentMethods}
         />
       )}
-      {view === "orders" && (
+      {view === "orders" && session && session.role === "client" && (
         <OrdersScreen
           orders={orders}
+          userId={currentUser.id}
           email={session.email}
           onMenu={() => setView("menu")}
         />
       )}
-      {view === "account" && session.role === "client" && (
+      {view === "account" && session && session.role === "client" && (
         <AccountScreen user={currentUser} onSave={saveAccount} />
       )}
       {view === "admin" && (
@@ -4153,11 +4337,11 @@ export default function App() {
           order={confirmed}
           onOrders={() => {
             setConfirmed(null)
-            setView("orders")
+            navigate("orders")
           }}
           onMenu={() => {
             setConfirmed(null)
-            setView("menu")
+            navigate("menu")
           }}
         />
       )}

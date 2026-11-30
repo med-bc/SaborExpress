@@ -16,9 +16,7 @@ export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === "development"
 
   return {
-    base: process.env.FIGMA_PUBLIC_URL
-      ? `${process.env.FIGMA_PUBLIC_URL}/`
-      : "/",
+    base: '/SaborExpress/',
 
     build: {
       sourcemap: emitSourcemaps ? "inline" : false,
@@ -126,7 +124,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     return html.replace(`<!-- ${slotName} -->`, content)
   }
 
-  const title = config.title ?? "Figma Make App"
+  const title = config.title ?? "Sistema Delivery Comida"
 
   const description = config.description ?? ""
 
