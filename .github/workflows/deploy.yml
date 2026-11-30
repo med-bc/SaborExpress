@@ -34,7 +34,9 @@ jobs:
           cache: 'maven'
 
       - name: Package backend JAR
-        run: ./mvnw clean package -DskipTests
+        run: |
+          chmod +x mvnw
+          ./mvnw clean package -DskipTests
 
   build-and-deploy-frontend:
     name: Deploy Angular to GitHub Pages
