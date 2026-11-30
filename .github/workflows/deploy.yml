@@ -60,7 +60,7 @@ jobs:
 
       - name: Build Angular for GitHub Pages
         working-directory: ./frontend
-        run: npx ng build --configuration production --base-href /SaborExpress/
+        run: node ./node_modules/@angular/cli/bin/ng.js build --configuration production --base-href /SaborExpress/
 
       - name: Prepare Pages artifact (with SPA 404 fallback)
         run: |
