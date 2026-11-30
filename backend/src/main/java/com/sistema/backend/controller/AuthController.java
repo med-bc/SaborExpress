@@ -148,6 +148,9 @@ public class AuthController {
             }
         }
 
+        user.getAddresses().forEach(address -> address.setIsPrimary(false));
+        userRepo.flush();
+
         user.getAddresses().removeIf(address ->
                 address.getId() != null && !submittedIds.contains(address.getId()));
         for (AddressUpdateRequest addressRequest : req.addresses) {
