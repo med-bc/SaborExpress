@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { AppUser } from '../models/api.models';
+import { environment } from '../../environments/environment';
 
 export interface RegisterPayload {
   name: string;
@@ -17,7 +18,7 @@ export interface RegisterPayload {
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = '${environment.apiUrl}/auth';
   private readonly storageKey = 'sabor-session-user';
 
   currentUser = signal<AppUser | null>(this.loadStoredUser());

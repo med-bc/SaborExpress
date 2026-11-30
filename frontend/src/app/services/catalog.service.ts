@@ -7,13 +7,14 @@ import {
   PaymentMethod,
   Product,
 } from '../models/api.models';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CatalogService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/catalog';
+  private readonly apiUrl = '${environment.apiUrl}/catalog';
 
   // Customer endpoints
   getActiveProducts(): Observable<Product[]> {
