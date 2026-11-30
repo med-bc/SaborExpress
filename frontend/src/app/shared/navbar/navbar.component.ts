@@ -40,9 +40,15 @@ export class NavbarComponent {
           { label: 'Métodos de pago', path: '/admin/payments' },
         ];
       case 'ops':
-        return [{ label: 'Cocina', path: '/kitchen' }];
+        return [
+          { label: 'Cocina', path: '/ops' },
+          { label: 'Historial', path: '/ops/history' },
+        ];
       case 'delivery':
-        return [{ label: 'Delivery', path: '/delivery' }];
+        return [
+          { label: 'Delivery', path: '/delivery' },
+          { label: 'Historial', path: '/delivery/history' },
+        ];
       default:
         return [{ label: 'Menú', path: '/menu' }];
     }

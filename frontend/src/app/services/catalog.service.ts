@@ -68,12 +68,26 @@ export class CatalogService {
     return this.http.post<MenuCategory>(`${this.apiUrl}/categories`, category);
   }
 
+  updateCategory(oldName: string, category: MenuCategory): Observable<MenuCategory> {
+    return this.http.put<MenuCategory>(
+      `${this.apiUrl}/categories/${encodeURIComponent(oldName)}`,
+      category
+    );
+  }
+
   getAllPaymentMethods(): Observable<PaymentMethod[]> {
     return this.http.get<PaymentMethod[]>(`${this.apiUrl}/payment-methods/all`);
   }
 
   savePaymentMethod(pm: PaymentMethod): Observable<PaymentMethod> {
     return this.http.post<PaymentMethod>(`${this.apiUrl}/payment-methods`, pm);
+  }
+
+  updatePaymentMethod(oldName: string, pm: PaymentMethod): Observable<PaymentMethod> {
+    return this.http.put<PaymentMethod>(
+      `${this.apiUrl}/payment-methods/${encodeURIComponent(oldName)}`,
+      pm
+    );
   }
 
 }

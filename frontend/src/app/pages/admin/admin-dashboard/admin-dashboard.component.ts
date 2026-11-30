@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { OrderService } from '../../../services/order.service';
 import { CatalogService } from '../../../services/catalog.service';
+import { ToastService } from '../../../services/toast.service';
 import { Order, OrderStatus, Product } from '../../../models/api.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
 
@@ -15,6 +16,7 @@ import { IconComponent } from '../../../shared/icon/icon.component';
 export class AdminDashboardComponent implements OnInit {
   private orderService = inject(OrderService);
   private catalogService = inject(CatalogService);
+  private toast = inject(ToastService);
 
   orders = signal<Order[]>([]);
   products = signal<Product[]>([]);
@@ -33,6 +35,10 @@ export class AdminDashboardComponent implements OnInit {
 
   inProgressCount = computed(() =>
     this.filteredOrders().filter((o) => o.status !== 'Entregado').length
+  );
+
+  deliveredCount = computed(() =>
+    this.filteredOrders().filter((o) => o.status === 'Entregado').length
   );
 
   totalSales = computed(() =>
@@ -56,8 +62,14 @@ export class AdminDashboardComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.orderService.getOrders().subscribe((list) => this.orders.set(list));
-    this.catalogService.getAllProducts().subscribe((list) => this.products.set(list));
+    this.orderService.getOrders().subscribe({
+      next: (list) => this.orders.set(list),
+      error: () => this.toast.show('No se pudieron cargar los pedidos', 'error'),
+    });
+    this.catalogService.getAllProducts().subscribe({
+      next: (list) => this.products.set(list),
+      error: () => this.toast.show('No se pudieron cargar los productos', 'error'),
+    });
   }
 
   private getTodayIsoDate(): string {

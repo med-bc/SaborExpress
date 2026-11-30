@@ -52,6 +52,12 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status;
 
+    @Column(name = "kitchen_review", nullable = false)
+    private Boolean kitchenReview = false;
+
+    @Column(name = "delivery_review", nullable = false)
+    private Boolean deliveryReview = false;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -91,6 +97,10 @@ public class Order {
     public void setPaymentDeadline(OffsetDateTime paymentDeadline) { this.paymentDeadline = paymentDeadline; }
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) { this.status = status; }
+    public Boolean getKitchenReview() { return kitchenReview; }
+    public void setKitchenReview(Boolean kitchenReview) { this.kitchenReview = kitchenReview; }
+    public Boolean getDeliveryReview() { return deliveryReview; }
+    public void setDeliveryReview(Boolean deliveryReview) { this.deliveryReview = deliveryReview; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(OffsetDateTime createdAt) { this.createdAt = createdAt; }
     public BigDecimal getTotal() { return total; }

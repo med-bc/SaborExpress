@@ -76,6 +76,9 @@
                 Guardar
               </button>
             </div>
+            @if (editError()) {
+              <p class="m-0 text-[12px] font-bold text-[#a62f27]">{{ editError() }}</p>
+            }
           </div>
         } @else {
           <div>
@@ -84,7 +87,8 @@
             </span>
             <strong class="block text-[16px] font-extrabold text-ink">{{ cat.name }}</strong>
             <span class="text-[12px] text-muted">
-              {{ getProductCount(cat.name) }} productos asociados
+              {{ cat.active ? 'Visible para clientes e invitados' : 'Oculta para clientes e invitados' }}
+              · {{ getProductCount(cat.name) }} productos asociados
             </span>
           </div>
 
@@ -100,6 +104,15 @@
           </div>
         }
       </article>
+    } @empty {
+      <div class="rounded-[14px] border border-dashed border-line bg-white px-5 py-10 text-center">
+        <p class="m-0 text-[14px] font-bold text-ink">
+          {{ searchQuery() ? 'No se encontraron categorías' : 'Aún no hay categorías' }}
+        </p>
+        <p class="m-0 mt-1 text-[12px] text-muted">
+          {{ searchQuery() ? 'Prueba con otro término de búsqueda.' : 'Agrega una categoría para organizar el menú.' }}
+        </p>
+      </div>
     }
   </div>
 </main>

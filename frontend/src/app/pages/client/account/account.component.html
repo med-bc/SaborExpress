@@ -72,12 +72,22 @@
 
                   <input
                     type="text"
-                    [(ngModel)]="row.address"
+                    [ngModel]="row.address"
+                    (ngModelChange)="updateAddress(idx, $event)"
                     [readonly]="!row.editing"
                     [class]="row.editing
                       ? 'input'
                       : 'input bg-[#fbf7f4] text-muted cursor-default'"
                   />
+                  @if (row.district) {
+                    <span class="mt-1 block text-[11px] font-semibold text-success">
+                      Distrito detectado: {{ row.district.district }}
+                    </span>
+                  } @else if (row.address) {
+                    <span class="mt-1 block text-[11px] font-semibold text-[#a62f27]">
+                      Incluye el distrito en la dirección.
+                    </span>
+                  }
                 </div>
 
                 <!-- Edit / Confirm Button (42x42 soft orange) -->
@@ -124,7 +134,7 @@
           </span>
           <div>
             <h2 class="m-0 text-[18px] font-extrabold text-ink">Cambiar contraseña</h2>
-            <p class="m-0 text-[13px] text-muted">Déjalo vacío si no deseas modificarla.</p>
+            <p class="m-0 text-[13px] text-muted">Solo necesitas tu contraseña actual para establecer una nueva.</p>
           </div>
         </div>
 
@@ -142,6 +152,20 @@
             <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la nueva" class="input" />
           </div>
         </div>
+        @if (passwordError()) {
+          <p class="m-0 mt-3 text-[12px] font-bold text-[#a62f27]">{{ passwordError() }}</p>
+        }
+        @if (passwordSuccess()) {
+          <p class="m-0 mt-3 text-[12px] font-bold text-success">{{ passwordSuccess() }}</p>
+        }
+        <button
+          type="button"
+          (click)="changePassword()"
+          class="btn btn-secondary mt-3"
+          [disabled]="savingPassword()"
+        >
+          {{ savingPassword() ? 'Actualizando…' : 'Cambiar contraseña' }}
+        </button>
       </section>
     </div>
 
@@ -170,8 +194,8 @@
         </div>
       }
 
-      <button type="button" (click)="saveChanges()" class="btn btn-primary btn-full">
-        Guardar cambios
+      <button type="button" (click)="saveChanges()" class="btn btn-primary btn-full" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
       </button>
     </aside>
   </div>
@@ -192,13 +216,23 @@
       </div>
 
       <div class="field mb-4">
-        <label>Dirección completa</label>
+        <label>Dirección completa (incluye el distrito)</label>
         <input
           type="text"
-          [(ngModel)]="modalAddress"
+          [ngModel]="modalAddress"
+          (ngModelChange)="updateModalAddress($event)"
           placeholder="Ej. Calle Las Begonias 516, San Isidro"
           class="input"
         />
+        @if (modalAddress && detectDistrict(modalAddress); as district) {
+          <span class="mt-1 block text-[11px] font-semibold text-success">
+            Distrito detectado: {{ district.district }}
+          </span>
+        } @else if (modalAddress.length >= 6) {
+          <span class="mt-1 block text-[11px] font-semibold text-[#a62f27]">
+            No detectamos el distrito. Inclúyelo en la dirección.
+          </span>
+        }
         @if (modalError()) {
           <span class="text-[12px] font-bold text-[#a62f27]">{{ modalError() }}</span>
         }

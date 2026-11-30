@@ -151,13 +151,25 @@
           <div class="form-grid">
             <div class="field">
               <label>Teléfono</label>
-              <input type="tel" name="regPhone" [(ngModel)]="regPhone" placeholder="999 888 777" class="input" />
+              <input type="tel" name="regPhone" [(ngModel)]="regPhone" placeholder="999 888 777" class="input" required />
             </div>
             <div class="field">
-              <label>Dirección (opcional)</label>
-              <input type="text" name="regAddress" [(ngModel)]="regAddress" placeholder="Av. Larco 450" class="input" />
+              <label>Dirección de entrega *</label>
+              <input type="text" name="regAddress" [(ngModel)]="regAddress" placeholder="Av. Larco 450, Miraflores" class="input" required />
             </div>
           </div>
+          @if (regAddress && detectedRegistrationZone(); as zone) {
+            <p class="-mt-2 text-[12px] font-semibold text-success">
+              Distrito detectado: {{ zone.district }}
+            </p>
+          } @else if (regAddress.trim().length >= 6) {
+            <p class="-mt-2 text-[12px] font-semibold text-[#a62f27]">
+              Incluye uno de los distritos disponibles en tu dirección.
+            </p>
+          }
+          @if (zonesError()) {
+            <p class="-mt-2 text-[12px] font-semibold text-[#a62f27]">{{ zonesError() }}</p>
+          }
 
           <div class="form-grid">
             <div class="field">
@@ -207,7 +219,7 @@
       <div class="mb-4 flex items-start justify-between gap-3">
         <div>
           <p class="eyebrow">Recuperación</p>
-          <h3 class="m-0 text-[22px] font-extrabold tracking-tight text-ink">Restablecer contraseña</h3>
+          <h3 class="m-0 text-[22px] font-extrabold tracking-tight text-ink">¿Olvidaste tu contraseña?</h3>
         </div>
         <button type="button" (click)="recoveryOpen.set(false)" class="icon-btn">
           <app-icon name="close" [size]="19" />
@@ -223,16 +235,21 @@
 
       <div class="grid gap-3.5">
         <div class="field">
-          <label>Correo registrado</label>
+          <label>Correo electrónico de la cuenta</label>
           <input type="email" [(ngModel)]="recEmail" placeholder="tu@correo.com" class="input" />
         </div>
         <div class="field">
           <label>Nueva contraseña</label>
           <input type="password" [(ngModel)]="recPassword" placeholder="Mínimo 6 caracteres" class="input" />
         </div>
-        <button type="button" (click)="submitRecovery()" class="btn btn-primary btn-full mt-1">Actualizar contraseña
+        <div class="field">
+          <label>Confirmar nueva contraseña</label>
+          <input type="password" [(ngModel)]="recConfirmPassword" placeholder="Repite la nueva contraseña" class="input" />
+        </div>
+        <button type="button" (click)="submitRecovery()" class="btn btn-primary btn-full mt-1">
+          Actualizar contraseña
         </button>
       </div>
     </div>
-  </div>  
+  </div>
 }

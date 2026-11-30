@@ -1,0 +1,22 @@
+{
+  "name": "frontend",
+  "root": "D:/Elementos/projects/ALDIA/SaborExpress/frontend",
+  "modules": {
+    "client": {
+      "/init-compiler.js": "b2a7686ba51cc69db95b06f93a56d2791357bd10",
+      "/init-testbed.js": "57241a0927bd36c307f02d556d211c66abbac470",
+      "/chunk-CGZBV6BD.js": "0ff13513638cbb08829114a1a51821b9cc5e2d21",
+      "/vitest-mock-patch.js": "1840e9f8d3eeb936b4a468778942ea9ffa08d6b0",
+      "/src/app/shared/district-detection.spec.ts": "ba7901919d8d1aa2fe877b7cef05f36f1595610a"
+    }
+  },
+  "externalized": {
+    "client": {
+      "/node_modules/@angular/compiler/fesm2022/compiler.mjs": "D:/Elementos/projects/ALDIA/SaborExpress/frontend/node_modules/@angular/compiler/fesm2022/compiler.mjs",
+      "/node_modules/@angular/core/fesm2022/core.mjs": "D:/Elementos/projects/ALDIA/SaborExpress/frontend/node_modules/@angular/core/fesm2022/core.mjs",
+      "/node_modules/@angular/core/fesm2022/testing.mjs": "D:/Elementos/projects/ALDIA/SaborExpress/frontend/node_modules/@angular/core/fesm2022/testing.mjs",
+      "/node_modules/@angular/platform-browser/fesm2022/testing.mjs": "D:/Elementos/projects/ALDIA/SaborExpress/frontend/node_modules/@angular/platform-browser/fesm2022/testing.mjs",
+      "/node_modules/@angular/common/fesm2022/common.mjs": "D:/Elementos/projects/ALDIA/SaborExpress/frontend/node_modules/@angular/common/fesm2022/common.mjs"
+    }
+  }
+}

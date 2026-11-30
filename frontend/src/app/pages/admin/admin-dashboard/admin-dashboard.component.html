@@ -7,7 +7,7 @@
       <p class="m-0 text-muted">Resumen operativo, ventas del día y monitoreo de órdenes.</p>
     </div>
 
-    <a routerLink="/manage" class="btn btn-primary max-[520px]:w-full">
+    <a routerLink="/admin/products" class="btn btn-primary max-[520px]:w-full">
       <app-icon name="utensils" [size]="17" />
       Gestionar menú
     </a>
@@ -58,17 +58,15 @@
       </div>
     </article>
 
-    <!-- Stat 3: Average Time -->
+    <!-- Stat 3: Delivered Orders -->
     <article class="flex items-center gap-3.5 rounded-[16px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
       <span class="grid size-[43px] shrink-0 place-items-center rounded-[12px] bg-success-soft text-success">
-        <app-icon name="clock" [size]="20" />
+        <app-icon name="check" [size]="20" />
       </span>
       <div>
-        <span class="block text-[11px] font-bold text-muted">Tiempo promedio</span>
-        <strong class="my-0.5 block text-[23px] font-extrabold leading-tight text-ink">
-          34 min
-        </strong>
-        <span class="block text-[10px] font-bold text-success">Dentro de la meta</span>
+        <span class="block text-[11px] font-bold text-muted">Pedidos entregados</span>
+        <strong class="my-0.5 block text-[23px] font-extrabold leading-tight text-ink">{{ deliveredCount() }}</strong>
+        <span class="block text-[10px] font-bold text-success">En la fecha seleccionada</span>
       </div>
     </article>
 
@@ -100,8 +98,7 @@
       </div>
 
       <span class="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-[11px] font-extrabold text-success">
-        <span class="size-2 rounded-full bg-success animate-pulse"></span>
-        En vivo
+        Resumen
       </span>
     </div>
 

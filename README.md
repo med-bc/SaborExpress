@@ -71,6 +71,7 @@ Puedes probar cada rol utilizando las siguientes credenciales de prueba:
 ### 1. Base de Datos (Supabase / PostgreSQL)
 1. Crea una base de datos PostgreSQL (o un proyecto en Supabase) con la extensión `pgcrypto` habilitada.
 2. Ejecuta el script DDL de creación de tablas y el script de datos iniciales (`app_user`, `products`, `menu_categories`, `delivery_zones`, `payment_methods`, `orders`, `order_items`).
+3. Para bases de datos existentes, ejecuta [V2__order_item_note.sql](./backend/src/main/resources/db/migration/V2__order_item_note.sql), [V3__order_quantity_verification.sql](./backend/src/main/resources/db/migration/V3__order_quantity_verification.sql) y [V4__order_review_flags.sql](./backend/src/main/resources/db/migration/V4__order_review_flags.sql) antes de iniciar el backend. Estas migraciones guardan las notas, cantidades verificadas y marcas de revisión de cada pedido.
 
 ### 2. Backend (Spring Boot)
 1. Configura las credenciales de tu base de datos en `backend/src/main/resources/application.properties`:

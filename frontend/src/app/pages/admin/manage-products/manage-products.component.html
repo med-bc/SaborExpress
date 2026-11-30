@@ -90,6 +90,15 @@
           </button>
         </div>
       </article>
+    } @empty {
+      <div class="rounded-[14px] border border-dashed border-line bg-white px-5 py-10 text-center">
+        <p class="m-0 text-[14px] font-bold text-ink">
+          {{ searchQuery() ? 'No se encontraron productos' : 'Aún no hay productos en el menú' }}
+        </p>
+        <p class="m-0 mt-1 text-[12px] text-muted">
+          {{ searchQuery() ? 'Prueba con otro término de búsqueda.' : 'Agrega un producto para que aparezca en este listado.' }}
+        </p>
+      </div>
     }
   </div>
 </main>
@@ -144,6 +153,17 @@
         <div class="field">
           <label>URL de imagen</label>
           <input type="text" [(ngModel)]="formImage" placeholder="/images/lomo-saltado.jpg" class="input" />
+        </div>
+
+        <div class="flex flex-wrap gap-5">
+          <label class="inline-flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <input type="checkbox" [(ngModel)]="formActive" />
+            Visible para clientes e invitados
+          </label>
+          <label class="inline-flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <input type="checkbox" [(ngModel)]="formPopular" />
+            Marcar como favorito
+          </label>
         </div>
 
         @if (formError()) {

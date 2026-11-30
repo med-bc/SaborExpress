@@ -39,7 +39,10 @@ export class ManagePaymentsComponent implements OnInit {
   }
 
   loadData(): void {
-    this.catalog.getActivePaymentMethods().subscribe((list) => this.methods.set(list));
+    this.catalog.getAllPaymentMethods().subscribe({
+      next: (list) => this.methods.set(list),
+      error: () => this.toast.show('No se pudieron cargar los métodos de pago', 'error'),
+    });
   }
 
   openCreate(): void {
@@ -66,6 +69,9 @@ export class ManagePaymentsComponent implements OnInit {
         this.loadData();
         this.toast.show(`Método "${trimmed}" agregado`);
       },
+      error: (error) => {
+        this.createError.set(error?.error?.message || 'No se pudo agregar el método de pago.');
+      },
     });
   }
 
@@ -77,12 +83,24 @@ export class ManagePaymentsComponent implements OnInit {
 
   saveEdit(pm: PaymentMethod): void {
     const trimmed = this.editInputValue.trim();
-    if (!trimmed) return;
-    this.catalog.savePaymentMethod({ name: trimmed, active: pm.active }).subscribe({
+    if (!trimmed) {
+      this.actionError.set('Ingresa un nombre para el método de pago.');
+      return;
+    }
+    if (this.methods().some((method) =>
+      method.name.toLowerCase() === trimmed.toLowerCase() && method.name !== pm.name
+    )) {
+      this.actionError.set('Ya existe un método de pago con ese nombre.');
+      return;
+    }
+    this.catalog.updatePaymentMethod(pm.name, { name: trimmed, active: pm.active }).subscribe({
       next: () => {
         this.editingName.set(null);
         this.loadData();
         this.toast.show('Método de pago actualizado');
+      },
+      error: (error) => {
+        this.actionError.set(error?.error?.message || 'No se pudo actualizar el método de pago.');
       },
     });
   }
@@ -101,6 +119,7 @@ export class ManagePaymentsComponent implements OnInit {
         this.loadData();
         this.toast.show(pm.active ? 'Método ocultado' : 'Método visible en checkout');
       },
+      error: () => this.toast.show('No se pudo actualizar el método de pago', 'error'),
     });
   }
 }

@@ -27,6 +27,7 @@ export class ManageCategoriesComponent implements OnInit {
   // Inline Edit Row
   editingName = signal<string | null>(null);
   editInputValue = '';
+  editError = signal<string>('');
 
   filteredCategories = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();
@@ -40,8 +41,14 @@ export class ManageCategoriesComponent implements OnInit {
   }
 
   loadData(): void {
-    this.catalog.getActiveCategories().subscribe((list) => this.categories.set(list));
-    this.catalog.getAllProducts().subscribe((list) => this.products.set(list));
+    this.catalog.getAllCategories().subscribe({
+      next: (list) => this.categories.set(list),
+      error: () => this.toast.show('No se pudieron cargar las categorías', 'error'),
+    });
+    this.catalog.getAllProducts().subscribe({
+      next: (list) => this.products.set(list),
+      error: () => this.toast.show('No se pudieron cargar los productos', 'error'),
+    });
   }
 
   getProductCount(categoryName: string): number {
@@ -71,22 +78,38 @@ export class ManageCategoriesComponent implements OnInit {
         this.loadData();
         this.toast.show(`Categoría "${trimmed}" creada`);
       },
+      error: (error) => {
+        this.createError.set(error?.error?.message || 'No se pudo crear la categoría.');
+      },
     });
   }
 
   startEdit(cat: MenuCategory): void {
     this.editingName.set(cat.name);
     this.editInputValue = cat.name;
+    this.editError.set('');
   }
 
   saveEdit(cat: MenuCategory): void {
     const trimmed = this.editInputValue.trim();
-    if (!trimmed) return;
-    this.catalog.saveCategory({ name: trimmed, active: cat.active }).subscribe({
+    if (!trimmed) {
+      this.editError.set('Ingresa un nombre para la categoría.');
+      return;
+    }
+    if (this.categories().some((item) =>
+      item.name.toLowerCase() === trimmed.toLowerCase() && item.name !== cat.name
+    )) {
+      this.editError.set('Ya existe una categoría con ese nombre.');
+      return;
+    }
+    this.catalog.updateCategory(cat.name, { name: trimmed, active: cat.active }).subscribe({
       next: () => {
         this.editingName.set(null);
         this.loadData();
         this.toast.show('Categoría actualizada');
+      },
+      error: (error) => {
+        this.editError.set(error?.error?.message || 'No se pudo actualizar la categoría.');
       },
     });
   }
@@ -97,6 +120,7 @@ export class ManageCategoriesComponent implements OnInit {
         this.loadData();
         this.toast.show(cat.active ? 'Categoría ocultada' : 'Categoría visible');
       },
+      error: () => this.toast.show('No se pudo actualizar la categoría', 'error'),
     });
   }
 }

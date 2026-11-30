@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { OrderService } from '../../../services/order.service';
+import { ToastService } from '../../../services/toast.service';
 import { Order, OrderStatus } from '../../../models/api.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -15,6 +16,7 @@ import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.com
 export class MyOrdersComponent implements OnInit {
   private auth = inject(AuthService);
   private orderService = inject(OrderService);
+  private toast = inject(ToastService);
   private router = inject(Router);
 
   orders = signal<Order[]>([]);
@@ -41,7 +43,10 @@ export class MyOrdersComponent implements OnInit {
 
   ngOnInit(): void {
     const userId = this.auth.currentUser()?.id;
-    this.orderService.getOrders(userId).subscribe((list) => this.orders.set(list));
+    this.orderService.getOrders(userId).subscribe({
+      next: (list) => this.orders.set(list),
+      error: () => this.toast.show('No se pudieron cargar tus pedidos', 'error'),
+    });
   }
 
   // Maps 'Listo para delivery' -> 'Preparando' for customer badge text

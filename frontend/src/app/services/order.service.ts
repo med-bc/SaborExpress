@@ -23,10 +23,25 @@ export class OrderService {
     return this.http.post<Order>(this.apiUrl, orderData);
   }
 
-  updateStatus(orderId: string, status: OrderStatus): Observable<Order> {
+  updateStatus(
+    orderId: string,
+    status: OrderStatus,
+    itemQuantities?: Record<string, number>
+  ): Observable<Order> {
     return this.http.patch<Order>(
       `${this.apiUrl}/${encodeURIComponent(orderId)}/status`,
-      { status }
+      { status, itemQuantities }
+    );
+  }
+
+  markForReview(
+    orderId: string,
+    stage: 'kitchen' | 'delivery',
+    itemQuantities: Record<string, number>
+  ): Observable<Order> {
+    return this.http.patch<Order>(
+      `${this.apiUrl}/${encodeURIComponent(orderId)}/review`,
+      { stage, itemQuantities }
     );
   }
 }

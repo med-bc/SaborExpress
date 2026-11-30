@@ -50,8 +50,14 @@ export class ManageProductsComponent implements OnInit {
   }
 
   loadData(): void {
-    this.catalog.getAllProducts().subscribe((list) => this.products.set(list));
-    this.catalog.getActiveCategories().subscribe((cats) => this.categories.set(cats));
+    this.catalog.getAllProducts().subscribe({
+      next: (list) => this.products.set(list),
+      error: () => this.toast.show('No se pudieron cargar los productos', 'error'),
+    });
+    this.catalog.getAllCategories().subscribe({
+      next: (cats) => this.categories.set(cats),
+      error: () => this.toast.show('No se pudieron cargar las categorías', 'error'),
+    });
   }
 
   openCreateModal(): void {
@@ -136,6 +142,7 @@ export class ManageProductsComponent implements OnInit {
           updated.active ? `${product.name} visible en menú` : `${product.name} ocultado`
         );
       },
+      error: () => this.toast.show('No se pudo actualizar el producto', 'error'),
     });
   }
 }

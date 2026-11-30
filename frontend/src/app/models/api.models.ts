@@ -54,6 +54,9 @@ export interface OrderItem {
   name: string;
   quantity: number;
   price: number;
+  note?: string;
+  preparedQuantity?: number | null;
+  receivedQuantity?: number | null;
 }
 
 export interface Order {
@@ -71,6 +74,8 @@ export interface Order {
   paymentReference?: string | null;
   paymentDeadline?: string | null;
   status: OrderStatus;
+  kitchenReview?: boolean;
+  deliveryReview?: boolean;
   createdAt: string;
   total: number;
   items: OrderItem[];
@@ -90,5 +95,5 @@ export interface CreateOrderRequest {
   paymentReference?: string | null;
   paymentDeadline?: string | null;
   total: number;
-  items: { name: string; quantity: number; price: number }[];
+  items: { name: string; quantity: number; price: number; note?: string }[];
 }

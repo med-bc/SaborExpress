@@ -43,8 +43,14 @@ export class MenuComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.catalog.getActiveProducts().subscribe((list) => this.products.set(list));
-    this.catalog.getActiveCategories().subscribe((list) => this.categories.set(list));
+    this.catalog.getActiveProducts().subscribe({
+      next: (list) => this.products.set(list),
+      error: () => this.toast.show('No se pudo cargar el menú', 'error'),
+    });
+    this.catalog.getActiveCategories().subscribe({
+      next: (list) => this.categories.set(list),
+      error: () => this.toast.show('No se pudieron cargar las categorías', 'error'),
+    });
   }
 
   getQuantityInCart(productId?: number): number {

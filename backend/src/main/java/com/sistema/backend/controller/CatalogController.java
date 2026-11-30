@@ -2,7 +2,9 @@ package com.sistema.backend.controller;
 
 import com.sistema.backend.model.*;
 import com.sistema.backend.repository.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
@@ -96,9 +98,75 @@ public class CatalogController {
         return categoryRepo.save(category);
     }
 
-    @PostMapping("/payment-methods")
-    public PaymentMethod savePaymentMethod(@RequestBody PaymentMethod pm) {
-        if (pm.getActive() == null) pm.setActive(true);
-        return paymentRepo.save(pm);
-    }
+     @PutMapping("/categories/{oldName}")
+     @Transactional
+     public ResponseEntity<?> updateCategory(
+             @PathVariable String oldName, @RequestBody MenuCategory category) {
+         MenuCategory existing = categoryRepo.findById(oldName).orElse(null);
+         if (existing == null) {
+             return ResponseEntity.notFound().build();
+         }
+
+         String newName = category.getName() == null ? "" : category.getName().trim();
+         if (newName.isBlank()) {
+             return ResponseEntity.badRequest().body(Map.of("message", "Ingresa un nombre para la categoría"));
+         }
+         if (!newName.equals(oldName) && categoryRepo.existsById(newName)) {
+             return ResponseEntity.status(HttpStatus.CONFLICT)
+                     .body(Map.of("message", "Ya existe una categoría con ese nombre"));
+         }
+
+         Boolean active = category.getActive() == null ? existing.getActive() : category.getActive();
+         if (newName.equals(oldName)) {
+             existing.setActive(active);
+             return ResponseEntity.ok(categoryRepo.save(existing));
+         }
+
+         MenuCategory replacement = new MenuCategory();
+         replacement.setName(newName);
+         replacement.setActive(active);
+         categoryRepo.saveAndFlush(replacement);
+
+         List<Product> products = productRepo.findByCategoryName(oldName);
+         products.forEach(product -> product.setCategory(replacement));
+         productRepo.saveAllAndFlush(products);
+         categoryRepo.delete(existing);
+         return ResponseEntity.ok(replacement);
+     }
+
+     @PostMapping("/payment-methods")
+     public PaymentMethod savePaymentMethod(@RequestBody PaymentMethod pm) {
+         if (pm.getActive() == null) pm.setActive(true);
+         return paymentRepo.save(pm);
+     }
+
+     @PutMapping("/payment-methods/{oldName}")
+     @Transactional
+     public ResponseEntity<?> updatePaymentMethod(
+             @PathVariable String oldName, @RequestBody PaymentMethod method) {
+         PaymentMethod existing = paymentRepo.findById(oldName).orElse(null);
+         if (existing == null) {
+             return ResponseEntity.notFound().build();
+         }
+
+         String newName = method.getName() == null ? "" : method.getName().trim();
+         if (newName.isBlank()) {
+             return ResponseEntity.badRequest().body(Map.of("message", "Ingresa un nombre para el método de pago"));
+         }
+         if (!newName.equals(oldName) && paymentRepo.existsById(newName)) {
+             return ResponseEntity.status(HttpStatus.CONFLICT)
+                     .body(Map.of("message", "Ya existe un método de pago con ese nombre"));
+         }
+         if (newName.equals(oldName)) {
+             existing.setActive(method.getActive() == null ? existing.getActive() : method.getActive());
+             return ResponseEntity.ok(paymentRepo.save(existing));
+         }
+
+         PaymentMethod replacement = new PaymentMethod();
+         replacement.setName(newName);
+         replacement.setActive(method.getActive() == null ? existing.getActive() : method.getActive());
+         PaymentMethod saved = paymentRepo.save(replacement);
+         paymentRepo.delete(existing);
+         return ResponseEntity.ok(saved);
+     }
 }

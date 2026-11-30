@@ -11,8 +11,11 @@ import {
   DeliveryZone,
   Order,
   PaymentMethod,
+  Product,
+  UserAddress,
 } from '../../../models/api.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
+import { detectDeliveryZone } from '../../../shared/district-detection';
 
 @Component({
   selector: 'app-checkout',
@@ -30,18 +33,20 @@ export class CheckoutComponent implements OnInit {
 
   zones = signal<DeliveryZone[]>([]);
   paymentMethods = signal<PaymentMethod[]>([]);
+  paymentMethodsLoading = signal<boolean>(false);
+  paymentMethodsError = signal<string>('');
 
   // Address state
-  savedAddresses = signal<string[]>([]);
+  savedAddresses = signal<UserAddress[]>([]);
   selectedAddress = signal<string>('');
   addressError = signal<string>('');
   addressModalOpen = signal<boolean>(false);
   newAddressInput = '';
   newAddressError = signal<string>('');
+  saveAddressToAccount = signal<boolean>(false);
+  savingAddress = signal<boolean>(false);
 
-  // District state
-  selectedDistrictName = signal<string>('');
-
+  // District is derived from the delivery address.
   // Payment state
   selectedPayment = signal<string>('');
   paymentError = signal<string>('');
@@ -53,8 +58,9 @@ export class CheckoutComponent implements OnInit {
   cardCvv = '';
   cashTicket = signal<{ reference: string; expiresAt: string; formattedDeadline: string } | null>(null);
 
-  // Notes & Order Confirmation Modal
-  notes = '';
+  // Per-product notes and order confirmation
+  productNotes = signal<Record<string, string>>({});
+  openNoteProduct = signal<string | null>(null);
   confirmedOrder = signal<Order | null>(null);
   submitting = signal<boolean>(false);
 
@@ -76,36 +82,47 @@ export class CheckoutComponent implements OnInit {
     // Load user addresses
     const user = this.auth.currentUser();
     if (user?.addresses?.length) {
-      const list = user.addresses.map((a) => a.address);
-      this.savedAddresses.set(list);
+      this.savedAddresses.set(user.addresses);
       const primary = user.addresses.find((a) => a.isPrimary) ?? user.addresses[0];
       this.selectedAddress.set(primary.address);
-      if (primary.district) {
-        this.selectedDistrictName.set(primary.district.district);
-        this.cart.selectedZone.set(primary.district);
-      }
     }
+    this.cart.selectedZone.set(null);
 
     // Fetch delivery districts & payment methods from backend
     this.catalog.getDeliveryZones().subscribe((list) => {
       this.zones.set(list);
-      if (this.selectedDistrictName()) {
-        const match = list.find((z) => z.district === this.selectedDistrictName());
-        if (match) this.cart.selectedZone.set(match);
-      }
+      this.detectSelectedAddressDistrict();
+    }, () => {
+      this.toast.show('No se pudieron cargar los distritos de entrega', 'error');
     });
 
-    this.catalog.getActivePaymentMethods().subscribe((methods) => {
-      this.paymentMethods.set(methods);
-      if (methods.length > 0 && !this.selectedPayment()) {
-        this.selectPayment(methods[0].name);
-      }
+    this.loadPaymentMethods();
+  }
+
+  loadPaymentMethods(): void {
+    this.paymentMethodsLoading.set(true);
+    this.paymentMethodsError.set('');
+    this.catalog.getActivePaymentMethods().subscribe({
+      next: (methods) => {
+        this.paymentMethods.set(methods);
+        this.paymentMethodsLoading.set(false);
+        if (methods.length > 0 && !methods.some((method) => method.name === this.selectedPayment())) {
+          this.selectPayment(methods[0].name);
+        } else if (methods.length === 0) {
+          this.selectedPayment.set('');
+        }
+      },
+      error: () => {
+        this.paymentMethods.set([]);
+        this.selectedPayment.set('');
+        this.paymentMethodsLoading.set(false);
+        this.paymentMethodsError.set('No se pudo conectar con el servicio de pagos. Verifica que el backend esté disponible.');
+      },
     });
   }
 
-  onDistrictChange(districtName: string): void {
-    this.selectedDistrictName.set(districtName);
-    const zone = this.zones().find((z) => z.district === districtName) ?? null;
+  detectSelectedAddressDistrict(): void {
+    const zone = detectDeliveryZone(this.selectedAddress(), this.zones());
     this.cart.selectedZone.set(zone);
     this.addressError.set('');
   }
@@ -149,17 +166,40 @@ export class CheckoutComponent implements OnInit {
     this.cardExpiry = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
   }
 
+  detectAddressDistrict(address: string): DeliveryZone | null {
+    return detectDeliveryZone(address, this.zones());
+  }
+
+  productNoteKey(product: Product): string {
+    return product.id === undefined ? product.name : String(product.id);
+  }
+
+  toggleProductNote(product: Product): void {
+    const key = this.productNoteKey(product);
+    this.openNoteProduct.set(this.openNoteProduct() === key ? null : key);
+  }
+
+  setProductNote(product: Product, note: string): void {
+    const key = this.productNoteKey(product);
+    this.productNotes.update((notes) => ({ ...notes, [key]: note }));
+  }
+
   // Address Modal Actions
   openAddressModal(): void {
     this.newAddressInput = '';
     this.newAddressError.set('');
+    this.saveAddressToAccount.set(false);
     this.addressModalOpen.set(true);
   }
 
-  chooseSavedAddress(addr: string): void {
-    this.selectedAddress.set(addr);
-    this.addressError.set('');
+  chooseSavedAddress(addr: UserAddress): void {
+    this.selectedAddress.set(addr.address);
+    this.detectSelectedAddressDistrict();
     this.addressModalOpen.set(false);
+  }
+
+  onSaveAddressToggle(event: Event): void {
+    this.saveAddressToAccount.set((event.target as HTMLInputElement).checked);
   }
 
   saveAndUseNewAddress(): void {
@@ -168,10 +208,35 @@ export class CheckoutComponent implements OnInit {
       this.newAddressError.set('Ingresa una dirección completa (mínimo 6 caracteres).');
       return;
     }
-    if (!this.savedAddresses().includes(trimmed)) {
-      this.savedAddresses.update((list) => [...list, trimmed]);
+    const zone = this.detectAddressDistrict(trimmed);
+    if (!zone) {
+      this.newAddressError.set('Incluye uno de los distritos válidos en la dirección.');
+      return;
     }
-    this.selectedAddress.set(trimmed);
+
+    const user = this.auth.currentUser();
+    if (user && this.saveAddressToAccount()) {
+      this.savingAddress.set(true);
+      this.auth.addAddress(user.id, trimmed, zone.district).subscribe({
+        next: (updatedUser) => {
+          this.savingAddress.set(false);
+          this.savedAddresses.set(updatedUser.addresses ?? []);
+          this.useAddress(trimmed, zone);
+        },
+        error: (error) => {
+          this.savingAddress.set(false);
+          this.newAddressError.set(error?.error?.message || 'No se pudo guardar la dirección en tu cuenta.');
+        },
+      });
+      return;
+    }
+
+    this.useAddress(trimmed, zone);
+  }
+
+  private useAddress(address: string, zone: DeliveryZone): void {
+    this.selectedAddress.set(address);
+    this.cart.selectedZone.set(zone);
     this.addressError.set('');
     this.addressModalOpen.set(false);
     this.toast.show('Dirección seleccionada para esta entrega');
@@ -187,7 +252,7 @@ export class CheckoutComponent implements OnInit {
       return;
     }
     if (!this.cart.selectedZone()) {
-      this.addressError.set('Selecciona un distrito para calcular el costo de envío.');
+      this.addressError.set('No detectamos el distrito. Revisa que la dirección incluya uno de los distritos válidos.');
       return;
     }
     if (!this.selectedPayment()) {
@@ -235,7 +300,7 @@ export class CheckoutComponent implements OnInit {
       district: zone.district,
       deliveryFee: zone.deliveryFee,
       subtotal: this.cart.subtotal(),
-      notes: this.notes.trim(),
+      notes: '',
       payment: this.selectedPayment(),
       paymentReference: paymentRef,
       paymentDeadline: paymentDeadline,
@@ -244,6 +309,7 @@ export class CheckoutComponent implements OnInit {
         name: i.product.name,
         quantity: i.quantity,
         price: i.product.price,
+        note: this.productNotes()[this.productNoteKey(i.product)]?.trim() ?? '',
       })),
     };
 

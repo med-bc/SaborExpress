@@ -25,6 +25,15 @@ public class OrderItem {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    @Column(nullable = false, columnDefinition = "text")
+    private String note = "";
+
+    @Column(name = "prepared_quantity")
+    private Integer preparedQuantity;
+
+    @Column(name = "received_quantity")
+    private Integer receivedQuantity;
+
     public OrderItem() {}
 
     public Long getId() { return id; }
@@ -37,4 +46,10 @@ public class OrderItem {
     public void setQuantity(Integer quantity) { this.quantity = quantity; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
+    public Integer getPreparedQuantity() { return preparedQuantity; }
+    public void setPreparedQuantity(Integer preparedQuantity) { this.preparedQuantity = preparedQuantity; }
+    public Integer getReceivedQuantity() { return receivedQuantity; }
+    public void setReceivedQuantity(Integer receivedQuantity) { this.receivedQuantity = receivedQuantity; }
 }

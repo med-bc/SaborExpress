@@ -1,0 +1,87 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-CGZBV6BD.js");
+
+// src/app/shared/district-detection.ts
+function normalizeDistrictText(value) {
+	return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+function detectDeliveryZone(address, zones) {
+	const normalizedAddress = ` ${normalizeDistrictText(address)} `;
+	const candidates = zones.map((zone) => ({
+		zone,
+		name: normalizeDistrictText(zone.district)
+	})).filter((candidate) => candidate.name.length > 0).sort((a, b) => b.name.length - a.name.length);
+	return candidates.find((candidate) => normalizedAddress.includes(` ${candidate.name} `))?.zone ?? null;
+}
+// src/app/shared/district-detection.spec.ts
+var districts = [
+	"Ancón",
+	"Ate",
+	"Barranco",
+	"Breña",
+	"Carabayllo",
+	"Chaclacayo",
+	"Chorrillos",
+	"Cieneguilla",
+	"Comas",
+	"El Agustino",
+	"Independencia",
+	"Jesús María",
+	"La Molina",
+	"La Victoria",
+	"Lima",
+	"Lince",
+	"Los Olivos",
+	"Lurigancho-Chosica",
+	"Lurín",
+	"Magdalena del Mar",
+	"Miraflores",
+	"Pachacámac",
+	"Pucusana",
+	"Pueblo Libre",
+	"Puente Piedra",
+	"Punta Hermosa",
+	"Punta Negra",
+	"Rímac",
+	"San Bartolo",
+	"San Borja",
+	"San Isidro",
+	"San Juan de Lurigancho",
+	"San Juan de Miraflores",
+	"San Luis",
+	"San Martín de Porres",
+	"San Miguel",
+	"Santa Anita",
+	"Santa María del Mar",
+	"Santa Rosa",
+	"Santiago de Surco",
+	"Surquillo",
+	"Villa El Salvador",
+	"Villa María del Triunfo"
+].map((district) => ({
+	district,
+	deliveryFee: 5
+}));
+describe("detectDeliveryZone", () => {
+	it("detects every configured district when included in an address", () => {
+		for (const zone of districts) {
+			expect(detectDeliveryZone(`Av. Principal 123, ${zone.district}`, districts)).toBe(zone);
+		}
+	});
+	it("matches district names without accents and regardless of case", () => {
+		expect(detectDeliveryZone("Jr. LOS PINOS 24, JESUS MARIA", districts)?.district).toBe("Jesús María");
+		expect(detectDeliveryZone("Av. Lima 123, lurín", districts)?.district).toBe("Lurín");
+		expect(detectDeliveryZone("Mz. A Lt. 2, SAN MARTIN DE PORRES", districts)?.district).toBe("San Martín de Porres");
+	});
+	it("prefers the full district name over a shorter district prefix", () => {
+		expect(detectDeliveryZone("Av. Principal, San Juan de Miraflores", districts)?.district).toBe("San Juan de Miraflores");
+		expect(detectDeliveryZone("Av. Principal, San Juan de Lurigancho", districts)?.district).toBe("San Juan de Lurigancho");
+	});
+	it("does not match a district as part of a longer word", () => {
+		expect(detectDeliveryZone("Calle Pueblolibre 123", districts)).toBeNull();
+	});
+});
+//# debugId=a0da0e0e-58ac-51e0-a9a1-3279ee2b2171
+//# sourceMappingURL=spec-app-shared-district-detection.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIkQ6L0VsZW1lbnRvcy9wcm9qZWN0cy9BTERJQS9TYWJvckV4cHJlc3MvZnJvbnRlbmQvc3JjL2FwcC9zaGFyZWQvZGlzdHJpY3QtZGV0ZWN0aW9uLnNwZWMudHMiLHsidXJscyI6IjUiLCJpZHMiOiI2In0sWyI3Il0sW10sWyI3Il0se30sIi9jaHVuay1DR1pCVjZCRC5qcyJd
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;;;AAEA,SAAS,sBAAsB,OAAuB;CACpD,OAAO,MACJ,UAAU,KAAK,EACf,QAAQ,oBAAoB,EAAE,EAC9B,YAAY,EACZ,QAAQ,eAAe,GAAG,EAC1B,KAAK,EACL,QAAQ,QAAQ,GAAG;AACxB;AAEO,SAAS,mBACd,SACA,OACqB;CACrB,MAAM,oBAAoB,IAAI,sBAAsB,OAAO,EAAC;CAC5D,MAAM,aAAa,MAChB,KAAK,UAAU;EAAE;EAAM,MAAM,sBAAsB,KAAK,QAAQ;CAAE,EAAE,EACpE,QAAQ,cAAc,UAAU,KAAK,SAAS,CAAC,EAC/C,MAAM,GAAG,MAAM,EAAE,KAAK,SAAS,EAAE,KAAK,MAAM;CAE/C,OAAO,WAAW,MAAM,cACtB,kBAAkB,SAAS,IAAI,UAAU,KAAI,EAAG,CAClD,GAAG,QAAQ;AACb;;ACtBA,IAAM,YAAY;CAChB;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;CACA;AACF,EAAE,KAAK,cAA4B;CAAE;CAAU,aAAa;AAAE,EAAE;AAEhE,SAAS,4BAA4B;CACnC,GAAG,uEAAuE;EACxE,WAAW,QAAQ,WAAW;GAC5B,OAAO,mBAAmB,sBAAsB,KAAK,YAAY,SAAS,CAAC,EAAE,KAAK,IAAI;EACxF;CACF,CAAC;CAED,GAAG,uEAAuE;EACxE,OAAO,mBAAmB,iCAAiC,SAAS,GAAG,QAAQ,EAAE,KAAK,aAAa;EACnG,OAAO,mBAAmB,uBAAuB,SAAS,GAAG,QAAQ,EAAE,KAAK,OAAO;EACnF,OAAO,mBAAmB,qCAAqC,SAAS,GAAG,QAAQ,EAChF,KAAK,sBAAsB;CAChC,CAAC;CAED,GAAG,uEAAuE;EACxE,OAAO,mBAAmB,yCAAyC,SAAS,GAAG,QAAQ,EACpF,KAAK,wBAAwB;EAChC,OAAO,mBAAmB,yCAAyC,SAAS,GAAG,QAAQ,EACpF,KAAK,wBAAwB;CAClC,CAAC;CAED,GAAG,4DAA4D;EAC7D,OAAO,mBAAmB,yBAAyB,SAAS,CAAC,EAAE,SAAS;CAC1E,CAAC;AACH,CAAC","names":[],"ignoreList":[],"sources":["district-detection.ts","district-detection.spec.ts"],"sourcesContent":["import { DeliveryZone } from '../models/api.models';\r\n\r\nfunction normalizeDistrictText(value: string): string {\r\n  return value\r\n    .normalize('NFD')\r\n    .replace(/[\\u0300-\\u036f]/g, '')\r\n    .toLowerCase()\r\n    .replace(/[^a-z0-9]+/g, ' ')\r\n    .trim()\r\n    .replace(/\\s+/g, ' ');\r\n}\r\n\r\nexport function detectDeliveryZone(\r\n  address: string,\r\n  zones: readonly DeliveryZone[]\r\n): DeliveryZone | null {\r\n  const normalizedAddress = ` ${normalizeDistrictText(address)} `;\r\n  const candidates = zones\r\n    .map((zone) => ({ zone, name: normalizeDistrictText(zone.district) }))\r\n    .filter((candidate) => candidate.name.length > 0)\r\n    .sort((a, b) => b.name.length - a.name.length);\r\n\r\n  return candidates.find((candidate) =>\r\n    normalizedAddress.includes(` ${candidate.name} `)\r\n  )?.zone ?? null;\r\n}\r\n","import { DeliveryZone } from '../models/api.models';\r\nimport { detectDeliveryZone } from './district-detection';\r\n\r\nconst districts = [\r\n  'Ancón',\r\n  'Ate',\r\n  'Barranco',\r\n  'Breña',\r\n  'Carabayllo',\r\n  'Chaclacayo',\r\n  'Chorrillos',\r\n  'Cieneguilla',\r\n  'Comas',\r\n  'El Agustino',\r\n  'Independencia',\r\n  'Jesús María',\r\n  'La Molina',\r\n  'La Victoria',\r\n  'Lima',\r\n  'Lince',\r\n  'Los Olivos',\r\n  'Lurigancho-Chosica',\r\n  'Lurín',\r\n  'Magdalena del Mar',\r\n  'Miraflores',\r\n  'Pachacámac',\r\n  'Pucusana',\r\n  'Pueblo Libre',\r\n  'Puente Piedra',\r\n  'Punta Hermosa',\r\n  'Punta Negra',\r\n  'Rímac',\r\n  'San Bartolo',\r\n  'San Borja',\r\n  'San Isidro',\r\n  'San Juan de Lurigancho',\r\n  'San Juan de Miraflores',\r\n  'San Luis',\r\n  'San Martín de Porres',\r\n  'San Miguel',\r\n  'Santa Anita',\r\n  'Santa María del Mar',\r\n  'Santa Rosa',\r\n  'Santiago de Surco',\r\n  'Surquillo',\r\n  'Villa El Salvador',\r\n  'Villa María del Triunfo',\r\n].map((district): DeliveryZone => ({ district, deliveryFee: 5 }));\r\n\r\ndescribe('detectDeliveryZone', () => {\r\n  it('detects every configured district when included in an address', () => {\r\n    for (const zone of districts) {\r\n      expect(detectDeliveryZone(`Av. Principal 123, ${zone.district}`, districts)).toBe(zone);\r\n    }\r\n  });\r\n\r\n  it('matches district names without accents and regardless of case', () => {\r\n    expect(detectDeliveryZone('Jr. LOS PINOS 24, JESUS MARIA', districts)?.district).toBe('Jesús María');\r\n    expect(detectDeliveryZone('Av. Lima 123, lurín', districts)?.district).toBe('Lurín');\r\n    expect(detectDeliveryZone('Mz. A Lt. 2, SAN MARTIN DE PORRES', districts)?.district)\r\n      .toBe('San Martín de Porres');\r\n  });\r\n\r\n  it('prefers the full district name over a shorter district prefix', () => {\r\n    expect(detectDeliveryZone('Av. Principal, San Juan de Miraflores', districts)?.district)\r\n      .toBe('San Juan de Miraflores');\r\n    expect(detectDeliveryZone('Av. Principal, San Juan de Lurigancho', districts)?.district)\r\n      .toBe('San Juan de Lurigancho');\r\n  });\r\n\r\n  it('does not match a district as part of a longer word', () => {\r\n    expect(detectDeliveryZone('Calle Pueblolibre 123', districts)).toBeNull();\r\n  });\r\n});\r\n"],"file":"/src/app/shared/district-detection.spec.ts"}
