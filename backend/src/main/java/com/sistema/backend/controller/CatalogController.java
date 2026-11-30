@@ -26,7 +26,7 @@ public class CatalogController {
         this.paymentRepo = paymentRepo;
     }
 
-    // --- Public and Customer Endpoints ---
+    // --- Public and Customesr Endpoints ---
     @GetMapping("/products")
     public List<Product> getActiveProducts() {
         return productRepo.findByActiveTrue();
