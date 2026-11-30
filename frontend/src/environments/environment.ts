@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://railway.app',
+  apiUrl: 'https://saborexpress-production.up.railway.app/api',
 };
