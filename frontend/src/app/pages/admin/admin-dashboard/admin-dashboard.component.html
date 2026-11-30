@@ -1,0 +1,163 @@
+<main class="content">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Panel administrativo</p>
+      <h1>Buenas tardes, Administrador</h1>
+      <p class="m-0 text-muted">Resumen operativo, ventas del día y monitoreo de órdenes.</p>
+    </div>
+
+    <a routerLink="/manage" class="btn btn-primary max-[520px]:w-full">
+      <app-icon name="utensils" [size]="17" />
+      Gestionar menú
+    </a>
+  </div>
+
+  <!-- Date Filter Row -->
+  <div class="-mt-2.5 mb-6 flex flex-wrap items-baseline gap-3">
+    <input
+      type="date"
+      [ngModel]="selectedDate()"
+      (ngModelChange)="selectedDate.set($event)"
+      class="input w-[220px]"
+    />
+    <span class="text-[13px] font-semibold text-muted">
+      {{ dateDescription() }}
+    </span>
+  </div>
+
+  <!-- 4 Stat Cards -->
+  <section class="mb-6 grid grid-cols-4 gap-[15px] max-[1050px]:grid-cols-2 max-[520px]:grid-cols-1">
+    <!-- Stat 1: Orders of Day -->
+    <article class="flex items-center gap-3.5 rounded-[16px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+      <span class="grid size-[43px] shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+        <app-icon name="orders" [size]="20" />
+      </span>
+      <div>
+        <span class="block text-[11px] font-bold text-muted">Pedidos del día</span>
+        <strong class="my-0.5 block text-[23px] font-extrabold leading-tight text-ink">
+          {{ filteredOrders().length }}
+        </strong>
+        <span class="block text-[10px] font-bold text-brand">
+          {{ inProgressCount() }} en curso
+        </span>
+      </div>
+    </article>
+
+    <!-- Stat 2: Sales Recorded -->
+    <article class="flex items-center gap-3.5 rounded-[16px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+      <span class="grid size-[43px] shrink-0 place-items-center rounded-[12px] bg-[#fff0e6] text-[#d9480f]">
+        <app-icon name="grid" [size]="20" />
+      </span>
+      <div>
+        <span class="block text-[11px] font-bold text-muted">Ventas registradas</span>
+        <strong class="my-0.5 block text-[23px] font-extrabold leading-tight text-ink">
+          S/ {{ totalSales().toFixed(2) }}
+        </strong>
+        <span class="block text-[10px] font-bold text-muted">Total</span>
+      </div>
+    </article>
+
+    <!-- Stat 3: Average Time -->
+    <article class="flex items-center gap-3.5 rounded-[16px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+      <span class="grid size-[43px] shrink-0 place-items-center rounded-[12px] bg-success-soft text-success">
+        <app-icon name="clock" [size]="20" />
+      </span>
+      <div>
+        <span class="block text-[11px] font-bold text-muted">Tiempo promedio</span>
+        <strong class="my-0.5 block text-[23px] font-extrabold leading-tight text-ink">
+          34 min
+        </strong>
+        <span class="block text-[10px] font-bold text-success">Dentro de la meta</span>
+      </div>
+    </article>
+
+    <!-- Stat 4: Active Products -->
+    <article class="flex items-center gap-3.5 rounded-[16px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+      <span class="grid size-[43px] shrink-0 place-items-center rounded-[12px] bg-[#fff5d7] text-gold">
+        <app-icon name="utensils" [size]="20" />
+      </span>
+      <div>
+        <span class="block text-[11px] font-bold text-muted">Productos activos</span>
+        <strong class="my-0.5 block text-[23px] font-extrabold leading-tight text-ink">
+          {{ activeProductsCount() }}
+        </strong>
+        <span class="block text-[10px] font-bold text-gold">
+          {{ hiddenProductsCount() }} ocultos
+        </span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Recent Orders Table Card -->
+  <section class="overflow-hidden rounded-[17px] border border-line bg-white shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
+      <div>
+        <h2 class="m-0 text-[18px] font-extrabold text-ink">Pedidos recientes</h2>
+        <p class="m-0 mt-0.5 text-[12px] text-muted">
+          Vista general de órdenes ingresadas en la fecha seleccionada
+        </p>
+      </div>
+
+      <span class="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-[11px] font-extrabold text-success">
+        <span class="size-2 rounded-full bg-success animate-pulse"></span>
+        En vivo
+      </span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[720px] border-collapse text-left">
+        <thead>
+          <tr class="bg-[#fbf7f4] text-[10px] font-extrabold uppercase tracking-[0.8px] text-muted">
+            <th class="px-5 py-[15px]">Pedido</th>
+            <th class="px-5 py-[15px]">Cliente</th>
+            <th class="px-5 py-[15px]">Hora</th>
+            <th class="px-5 py-[15px]">Envío</th>
+            <th class="px-5 py-[15px]">Total</th>
+            <th class="px-5 py-[15px]">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="text-[12px]">
+          @for (ord of filteredOrders(); track ord.id) {
+            <tr class="border-t border-[#f0e6e0] hover:bg-[#fffaf6] transition-colors">
+              <td class="px-5 py-[15px]">
+                <strong class="block text-[13px] font-extrabold text-ink">{{ ord.id }}</strong>
+                <span class="block text-[11px] text-muted truncate max-w-[210px]">
+                  {{ getItemsSummary(ord) }}
+                </span>
+              </td>
+              <td class="px-5 py-[15px]">
+                <strong class="block font-bold text-ink">{{ ord.customer }}</strong>
+                <span class="block text-[11px] text-muted">
+                  {{ ord.district?.district || 'Lima' }} · {{ ord.payment }}
+                </span>
+              </td>
+              <td class="px-5 py-[15px] font-semibold text-muted">
+                {{ formatTime(ord.createdAt) }}
+              </td>
+              <td class="px-5 py-[15px] font-semibold text-muted">
+                S/ {{ (ord.deliveryFee || 0).toFixed(2) }}
+              </td>
+              <td class="px-5 py-[15px] font-extrabold text-ink">
+                S/ {{ ord.total.toFixed(2) }}
+              </td>
+              <td class="px-5 py-[15px]">
+                <span [class]="getStatusBadgeClass(ord.status)">
+                  {{ ord.status }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Footer Admin Role Note -->
+  <div class="mt-5 flex items-center gap-2.5 rounded-[13px] border border-[#f5d5c3] bg-brand-soft px-4 py-3 text-[12px] font-semibold text-[#69483a]">
+    <app-icon name="info" [size]="16" class="text-brand shrink-0" />
+    <span>
+      Como administrador puedes visualizar las órdenes y gestionar el catálogo, pero el avance de estados corresponde exclusivamente a Cocina y Delivery.
+    </span>
+  </div>
+</main>

@@ -1,0 +1,132 @@
+<main class="content">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Reparto</p>
+      <h1>Entregas del día</h1>
+      <p class="m-0 text-muted">Recoge los pedidos listos en cocina y confirma cada entrega.</p>
+    </div>
+  </div>
+
+  <!-- Summary Pills Row -->
+  <div class="mb-6 flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-ink">
+      <span class="size-2.5 rounded-full bg-[#376bad]"></span>
+      <span>En camino: {{ inRouteCount() }}</span>
+    </div>
+
+    <div class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-ink">
+      <span class="size-2.5 rounded-full bg-success"></span>
+      <span>Entregados: {{ deliveredCount() }}</span>
+    </div>
+  </div>
+
+  <!-- Delivery Cards or Empty State -->
+  @if (todayDeliveryOrders().length === 0) {
+    <app-empty-state
+      icon="bike"
+      title="Todo al día"
+      message="No hay pedidos listos para reparto ni entregas registradas hoy."
+    />
+  } @else {
+    <div class="grid grid-cols-3 items-start gap-[18px] max-[1050px]:grid-cols-2 max-[780px]:grid-cols-1">
+      @for (ord of todayDeliveryOrders(); track ord.id) {
+        <article class="rounded-[17px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+          <!-- Top: Status, ID, Elapsed Time & Total -->
+          <div class="mb-3 flex items-start justify-between gap-2">
+            <div>
+              <span [class]="getStatusBadgeClass(ord.status)">
+                {{ ord.status }}
+              </span>
+              <h3 class="m-0 mt-1.5 text-[21px] font-extrabold tracking-tight text-ink">
+                {{ ord.id }}
+              </h3>
+              <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-muted">
+                <app-icon name="clock" [size]="13" />
+                Hace {{ getElapsedMinutes(ord.createdAt) }} min
+              </span>
+            </div>
+
+            <div class="text-right">
+              <strong class="block text-[18px] font-extrabold text-ink">
+                S/ {{ ord.total.toFixed(2) }}
+              </strong>
+              <span class="text-[11px] text-muted">{{ ord.payment }}</span>
+            </div>
+          </div>
+
+          <!-- Customer & Address Block between horizontal rules -->
+          <div class="my-3 grid gap-1.5 border-y border-[#f0e6e0] py-3 text-[13px]">
+            <strong class="font-extrabold text-ink">{{ ord.customer }}</strong>
+
+            @if (ord.phone) {
+              <a
+                [href]="'tel:' + ord.phone"
+                class="inline-flex items-center gap-1.5 font-bold text-ink hover:text-brand"
+              >
+                <app-icon name="phone" [size]="14" class="text-brand" />
+                <span>{{ ord.phone }}</span>
+              </a>
+            } @else {
+              <span class="inline-flex items-center gap-1.5 text-[12px] text-muted">
+                <app-icon name="phone" [size]="14" />
+                <span>Celular no registrado</span>
+              </span>
+            }
+
+            <div class="flex items-start gap-1.5 text-ink">
+              <app-icon name="pin" [size]="15" class="mt-0.5 shrink-0 text-brand" />
+              <span>{{ ord.address }}</span>
+            </div>
+
+            @if (ord.district?.district) {
+              <span class="pl-5 text-[11px] font-extrabold text-brand">
+                {{ ord.district?.district }} · Envío S/ {{ (ord.deliveryFee || 0).toFixed(2) }}
+              </span>
+            }
+          </div>
+
+          <!-- Items Stack -->
+          <div class="grid gap-1.5 mb-3.5">
+            @for (item of ord.items; track item.name) {
+              <div class="flex items-baseline gap-2 text-[13px]">
+                <strong class="font-extrabold text-brand">{{ item.quantity }}×</strong>
+                <span class="font-bold text-ink">{{ item.name }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Progress Bar -->
+          <div [class.mb-4]="ord.status !== 'Entregado'">
+            <div class="mb-1 flex justify-between text-[11px] font-bold text-muted">
+              <span>{{ ord.status === 'Entregado' ? 'Entrega completada' : 'Ruta de delivery' }}</span>
+              <span>{{ getProgressWidth(ord.status) }}</span>
+            </div>
+            <div class="h-[5px] w-full overflow-hidden rounded-full bg-[#efe5df]">
+              <div
+                [style.width]="getProgressWidth(ord.status)"
+                [class]="ord.status === 'Entregado'
+                  ? 'h-full rounded-full bg-success transition-all duration-300'
+                  : 'h-full rounded-full bg-brand transition-all duration-300'"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Action Button (Hidden on Entregado cards) -->
+          @if (ord.status !== 'Entregado') {
+            <button
+              type="button"
+              (click)="advanceDelivery(ord)"
+              class="btn btn-primary btn-full"
+            >
+              <span>
+                {{ ord.status === 'Listo para delivery' ? 'Marcar en camino' : 'Confirmar entrega' }}
+              </span>
+              <app-icon name="arrow" [size]="16" />
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</main>

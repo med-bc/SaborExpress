@@ -1,0 +1,109 @@
+<main class="content">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Cocina</p>
+      <h1>Pedidos por preparar</h1>
+      <p class="m-0 text-muted">Gestiona la preparación en tiempo real y despacha a reparto.</p>
+    </div>
+  </div>
+
+  <!-- Summary Pills Row -->
+  <div class="mb-6 flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-ink">
+      <span class="size-2.5 rounded-full bg-brand"></span>
+      <span>Pendiente: {{ pendingCount() }}</span>
+    </div>
+
+    <div class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-ink">
+      <span class="size-2.5 rounded-full bg-[#c98205]"></span>
+      <span>Preparando: {{ preparingCount() }}</span>
+    </div>
+  </div>
+
+  <!-- Active Kitchen Cards or Empty State -->
+  @if (todayKitchenOrders().length === 0) {
+    <app-empty-state
+      icon="check"
+      title="Todo al día"
+      message="No hay pedidos pendientes ni en preparación por el momento."
+    />
+  } @else {
+    <div class="grid grid-cols-3 items-start gap-[18px] max-[1050px]:grid-cols-2 max-[780px]:grid-cols-1">
+      @for (ord of todayKitchenOrders(); track ord.id) {
+        <article class="rounded-[17px] border border-line bg-white p-[19px] shadow-[0_6px_24px_rgb(80_46_31_/_4%)]">
+          <!-- Top: Status Capsule, Order ID & Elapsed Minutes -->
+          <div class="mb-3 flex items-start justify-between gap-2">
+            <div>
+              <span
+                [class]="ord.status === 'Pendiente'
+                  ? 'inline-flex w-max items-center gap-[5px] rounded-[99px] bg-[#fff0e7] px-[9px] py-[5px] text-[10px] font-extrabold text-brand'
+                  : 'inline-flex w-max items-center gap-[5px] rounded-[99px] bg-[#fff2d9] px-[9px] py-[5px] text-[10px] font-extrabold text-[#9b6500]'"
+              >
+                <span class="size-1.5 rounded-full bg-current animate-pulse"></span>
+                {{ ord.status }}
+              </span>
+              <h3 class="m-0 mt-1.5 text-[21px] font-extrabold tracking-tight text-ink">
+                {{ ord.id }}
+              </h3>
+            </div>
+
+            <span class="inline-flex items-center gap-1.5 text-[12px] font-bold text-muted">
+              <app-icon name="clock" [size]="15" />
+              Hace {{ getElapsedMinutes(ord.createdAt) }} min
+            </span>
+          </div>
+
+          <!-- Customer Name between horizontal rules -->
+          <div class="my-3 border-y border-[#f0e6e0] py-2.5 text-[13px] font-extrabold text-ink">
+            {{ ord.customer }}
+          </div>
+
+          <!-- Items Stack -->
+          <div class="grid gap-1.5 mb-3.5">
+            @for (item of ord.items; track item.name) {
+              <div class="flex items-baseline gap-2 text-[14px]">
+                <strong class="font-extrabold text-brand">{{ item.quantity }}×</strong>
+                <span class="font-bold text-ink">{{ item.name }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Optional Amber Note Strip -->
+          @if (ord.notes) {
+            <div class="mb-3.5 flex items-start gap-2 rounded-[10px] border border-[#f2d59b] bg-[#fff7e8] px-3 py-2 text-[12px] font-semibold text-[#825b17]">
+              <app-icon name="info" [size]="15" class="mt-0.5 shrink-0" />
+              <span>{{ ord.notes }}</span>
+            </div>
+          }
+
+          <!-- Progress Bar -->
+          <div class="mb-4">
+            <div class="mb-1 flex justify-between text-[11px] font-bold text-muted">
+              <span>Progreso en cocina</span>
+              <span>Paso {{ ord.status === 'Pendiente' ? 1 : 2 }} de 2</span>
+            </div>
+            <div class="h-[5px] w-full overflow-hidden rounded-full bg-[#efe5df]">
+              <div
+                [style.width]="ord.status === 'Pendiente' ? '50%' : '100%'"
+                class="h-full rounded-full bg-brand transition-all duration-300"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button
+            type="button"
+            (click)="advanceOrder(ord)"
+            class="btn btn-primary btn-full"
+          >
+            <span>
+              {{ ord.status === 'Pendiente' ? 'Aceptar y preparar' : 'Finalizar preparación' }}
+            </span>
+            <app-icon name="arrow" [size]="16" />
+          </button>
+        </article>
+      }
+    </div>
+  }
+</main>

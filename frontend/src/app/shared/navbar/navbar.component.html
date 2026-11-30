@@ -1,0 +1,161 @@
+<header class="sticky top-0 z-30 flex h-[72px] items-center border-b border-line bg-white/90 px-[max(24px,calc((100vw-1320px)/2))] backdrop-blur-[16px] max-[780px]:h-16 max-[780px]:gap-[11px] max-[780px]:px-4">
+  <!-- Mobile Hamburger (<=780px) -->
+  <button
+    type="button"
+    (click)="mobileOpen.set(true)"
+    class="hidden max-[780px]:inline-flex size-[42px] items-center justify-center rounded-[11px] text-ink hover:bg-[#f7ede7]"
+    aria-label="Abrir menú"
+  >
+    <app-icon name="menu" [size]="20" />
+  </button>
+
+  <!-- Brand Logo -->
+  <a routerLink="/menu" class="flex items-center gap-2.5 mr-6 max-[780px]:mr-0 select-none">
+    <span class="grid size-[38px] place-items-center rounded-[11px] bg-brand text-white -rotate-[3deg]">
+      <app-icon name="flame" [size]="20" class="rotate-[3deg]" />
+    </span>
+    <span class="text-xl font-[850] tracking-[-.6px] max-[780px]:hidden">
+      <span class="text-ink">Sabor</span><span class="text-brand">Express</span>
+    </span>
+  </a>
+
+  <!-- Desktop Navigation -->
+  <nav class="flex self-stretch items-stretch max-[780px]:hidden">
+    @for (link of navLinks(); track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="text-brand"
+        #rla="routerLinkActive"
+        [class.text-muted]="!rla.isActive"
+        class="relative inline-flex items-center px-4 text-sm font-[720] transition-colors hover:text-brand"
+      >
+        {{ link.label }}
+        @if (rla.isActive) {
+          <span class="absolute bottom-0 left-[14px] right-[14px] h-[3px] rounded-t bg-brand"></span>
+        }
+      </a>
+    }
+  </nav>
+
+  <!-- Right Actions -->
+  <div class="ml-auto flex items-center gap-3">
+    @if (canUseCart()) {
+      <a
+        routerLink="/cart"
+        class="relative grid size-[42px] place-items-center rounded-[11px] bg-[#fff2e9] text-brand transition hover:bg-brand-soft"
+        aria-label="Carrito"
+      >
+        <app-icon name="cart" [size]="20" />
+        @if (cart.totalCount() > 0) {
+          <span class="absolute -right-[5px] -top-[5px] grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-white bg-brand px-1 text-[10px] font-extrabold text-white">
+            {{ cart.totalCount() }}
+          </span>
+        }
+      </a>
+    }
+
+    @if (!auth.currentUser()) {
+      <a routerLink="/auth" class="btn btn-primary btn-compact">
+        Iniciar sesión
+      </a>
+    } @else {
+      <div class="flex items-center gap-2.5 max-[1050px]:hidden">
+        <span class="grid size-[34px] place-items-center rounded-full bg-brand-soft text-brand">
+          <app-icon name="user" [size]="17" />
+        </span>
+        <div class="leading-tight">
+          <p class="text-[13px] font-extrabold text-ink">{{ firstName() }}</p>
+          <p class="text-[12px] text-muted">{{ roleDisplay() }}</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="logout()"
+        class="icon-btn max-[780px]:hidden"
+        title="Cerrar sesión"
+      >
+        <app-icon name="logout" [size]="19" />
+      </button>
+    }
+  </div>
+</header>
+
+<!-- Mobile Drawer & Backdrop -->
+@if (mobileOpen()) {
+  <div (click)="mobileOpen.set(false)" class="fixed inset-0 z-50 bg-[rgb(32_21_16_/_45%)] backdrop-blur-[3px]"></div>
+
+  <aside class="fixed inset-y-0 left-0 z-[60] flex w-[min(84vw,320px)] flex-col bg-white p-[18px] shadow-[20px_0_50px_rgb(0_0_0_/_12%)] transition">
+    <div class="flex items-center justify-between pb-4 border-b border-line">
+      <div class="flex items-center gap-2.5">
+        <span class="grid size-[36px] place-items-center rounded-[11px] bg-brand text-white -rotate-[3deg]">
+          <app-icon name="flame" [size]="18" class="rotate-[3deg]" />
+        </span>
+        <span class="text-lg font-[850] tracking-[-.6px]">
+          <span class="text-ink">Sabor</span><span class="text-brand">Express</span>
+        </span>
+      </div>
+      <button type="button" (click)="mobileOpen.set(false)" class="icon-btn">
+        <app-icon name="close" [size]="19" />
+      </button>
+    </div>
+
+    @if (auth.currentUser()) {
+      <div class="my-4 flex items-center gap-3 rounded-[12px] bg-brand-soft p-3">
+        <span class="grid size-9 place-items-center rounded-full bg-brand text-white">
+          <app-icon name="user" [size]="18" />
+        </span>
+        <div>
+          <p class="text-sm font-extrabold text-ink">{{ auth.currentUser()?.name }}</p>
+          <p class="text-xs font-bold text-brand">{{ roleDisplay() }}</p>
+        </div>
+      </div>
+    } @else {
+      <a routerLink="/auth" (click)="mobileOpen.set(false)" class="btn btn-primary btn-full my-4">
+        Iniciar sesión
+      </a>
+    }
+
+    <nav class="flex flex-col gap-1">
+      @for (link of navLinks(); track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="bg-brand-soft text-brand"
+          #rla="routerLinkActive"
+          [class.text-muted]="!rla.isActive"
+          (click)="mobileOpen.set(false)"
+          class="flex min-h-[46px] items-center gap-[11px] rounded-[10px] px-3 font-bold transition-colors hover:bg-brand-soft/60"
+        >
+          {{ link.label }}
+        </a>
+      }
+      @if (canUseCart()) {
+        <a
+          routerLink="/cart"
+          (click)="mobileOpen.set(false)"
+          class="flex min-h-[46px] items-center justify-between rounded-[10px] px-3 font-bold text-muted hover:bg-brand-soft/60"
+        >
+          <span class="flex items-center gap-[11px]">
+            <app-icon name="cart" [size]="18" /> Carrito
+          </span>
+          @if (cart.totalCount() > 0) {
+            <span class="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-extrabold text-white">
+              {{ cart.totalCount() }}
+            </span>
+          }
+        </a>
+      }
+    </nav>
+
+    @if (auth.currentUser()) {
+      <button
+        type="button"
+        (click)="logout()"
+        class="mt-auto flex min-h-[46px] items-center gap-[11px] rounded-[10px] px-3 font-bold text-[#a8463d] hover:bg-[#fff0ee]"
+      >
+        <app-icon name="logout" [size]="18" />
+        Cerrar sesión
+      </button>
+    }
+  </aside>
+}

@@ -1,0 +1,105 @@
+<main class="content-narrow">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Gestión de categorías</h1>
+      <p class="m-0 text-muted">Organiza las secciones principales de tu carta.</p>
+    </div>
+
+    <button type="button" (click)="openCreate()" class="btn btn-primary max-[520px]:w-full">
+      <app-icon name="plus" [size]="17" />
+      Agregar categoría
+    </button>
+  </div>
+
+  <!-- Optional Inline Create Card -->
+  @if (createOpen()) {
+    <section class="form-card mb-5">
+      <div class="grid grid-cols-[1fr_auto] items-end gap-3 max-[520px]:grid-cols-1">
+        <div class="field">
+          <label>Nombre de la nueva categoría</label>
+          <input
+            type="text"
+            [(ngModel)]="newCategoryName"
+            placeholder="Ej. Postres"
+            class="input"
+          />
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" (click)="createOpen.set(false)" class="btn btn-ghost btn-compact">
+            Cancelar
+          </button>
+          <button type="button" (click)="saveNewCategory()" class="btn btn-primary btn-compact">
+            Guardar
+          </button>
+        </div>
+      </div>
+
+      @if (createError()) {
+        <p class="m-0 mt-2 text-[12px] font-bold text-[#a62f27]">{{ createError() }}</p>
+      }
+    </section>
+  }
+
+  <!-- Toolbar -->
+  <div class="mb-5 flex items-center justify-between gap-4 max-[520px]:grid max-[520px]:gap-2.5">
+    <label class="search-box max-[520px]:w-full">
+      <app-icon name="search" [size]="18" />
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Buscar categoría..."
+        class="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-[#9a8980]"
+      />
+    </label>
+
+    <span class="text-[12px] font-bold text-muted">
+      {{ filteredCategories().length }} configuradas
+    </span>
+  </div>
+
+  <!-- Category Rows -->
+  <div class="grid gap-2.5">
+    @for (cat of filteredCategories(); track cat.name) {
+      <article class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] border border-line bg-white p-4 max-[520px]:grid-cols-1">
+        @if (editingName() === cat.name) {
+          <div class="flex items-center gap-2.5 max-[520px]:flex-col max-[520px]:items-stretch">
+            <input type="text" [(ngModel)]="editInputValue" class="input" />
+            <div class="flex gap-2">
+              <button type="button" (click)="editingName.set(null)" class="btn btn-ghost btn-compact">
+                Cancelar
+              </button>
+              <button type="button" (click)="saveEdit(cat)" class="btn btn-primary btn-compact">
+                Guardar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div>
+            <span class="block text-[10px] font- uppercase tracking-[0.8px] text-brand">
+              Categoría
+            </span>
+            <strong class="block text-[16px] font-extrabold text-ink">{{ cat.name }}</strong>
+            <span class="text-[12px] text-muted">
+              {{ getProductCount(cat.name) }} productos asociados
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="startEdit(cat)" class="btn btn-secondary btn-compact">
+              <app-icon name="edit" [size]="14" />
+              <span>Editar</span>
+            </button>
+            <button type="button" (click)="toggleCategory(cat)" class="btn btn-ghost btn-compact">
+              <app-icon name="eye" [size]="14" />
+              <span>{{ cat.active ? 'Ocultar' : 'Mostrar' }}</span>
+            </button>
+          </div>
+        }
+      </article>
+    }
+  </div>
+</main>

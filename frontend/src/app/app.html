@@ -1,0 +1,21 @@
+<div class="min-h-screen">
+  @if (!isAuthPage()) {
+    <app-navbar />
+  }
+
+  <div [class]="isAuthPage() ? 'min-h-screen' : 'min-h-[calc(100vh-72px)]'">
+    <router-outlet />
+  </div>
+
+  @if (toastService.toast(); as t) {
+    <div class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-[22px] sm:right-[22px] z-[100] flex items-center gap-3 px-4 py-3 rounded-[12px] bg-[#263f34] text-white text-[13px] font-bold shadow-[0_12px_40px_rgb(0_0_0/20%)]">
+      <span class="grid size-[25px] place-items-center rounded-full bg-success text-white shrink-0">
+        <app-icon [name]="t.type === 'error' ? 'info' : 'check'" [size]="14" />
+      </span>
+      <span class="flex-1">{{ t.text }}</span>
+      <button type="button" (click)="toastService.dismiss()" class="text-white/70 hover:text-white">
+        <app-icon name="close" [size]="15" />
+      </button>
+    </div>
+  }
+</div>

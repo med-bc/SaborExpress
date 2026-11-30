@@ -1,0 +1,112 @@
+<main class="content-narrow">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Gestión de métodos de pago</h1>
+      <p class="m-0 text-muted">Configura las opciones que podrán seleccionar los clientes.</p>
+    </div>
+
+    <button type="button" (click)="openCreate()" class="btn btn-primary max-[520px]:w-full">
+      <app-icon name="plus" [size]="17" />
+      Agregar método
+    </button>
+  </div>
+
+  <!-- Optional Inline Create Card -->
+  @if (createOpen()) {
+    <section class="form-card mb-5">
+      <div class="grid grid-cols-[1fr_auto] items-end gap-3 max-[520px]:grid-cols-1">
+        <div class="field">
+          <label>Nombre del método de pago</label>
+          <input
+            type="text"
+            [(ngModel)]="newMethodName"
+            placeholder="Ej. Transferencia BCP"
+            class="input"
+          />
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" (click)="createOpen.set(false)" class="btn btn-ghost btn-compact">
+            Cancelar
+          </button>
+          <button type="button" (click)="saveNewMethod()" class="btn btn-primary btn-compact">
+            Guardar
+          </button>
+        </div>
+      </div>
+
+      @if (createError()) {
+        <p class="m-0 mt-2 text-[12px] font-bold text-[#a62f27]">{{ createError() }}</p>
+      }
+    </section>
+  }
+
+  @if (actionError()) {
+    <div class="mb-4 flex items-center gap-2 rounded-[12px] bg-[#fff0ee] px-3.5 py-3 text-[13px] font-bold text-[#a62f27]">
+      <app-icon name="info" [size]="17" />
+      <span>{{ actionError() }}</span>
+    </div>
+  }
+
+  <!-- Toolbar -->
+  <div class="mb-5 flex items-center justify-between gap-4 max-[520px]:grid max-[520px]:gap-2.5">
+    <label class="search-box max-[520px]:w-full">
+      <app-icon name="search" [size]="18" />
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Buscar método..."
+        class="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-[#9a8980]"
+      />
+    </label>
+
+    <span class="text-[12px] font-bold text-muted">
+      {{ filteredMethods().length }} configurados
+    </span>
+  </div>
+
+  <!-- Payment Rows -->
+  <div class="grid gap-2.5">
+    @for (pm of filteredMethods(); track pm.name) {
+      <article class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] border border-line bg-white p-4 max-[520px]:grid-cols-1">
+        @if (editingName() === pm.name) {
+          <div class="flex items-center gap-2.5 max-[520px]:flex-col max-[520px]:items-stretch">
+            <input type="text" [(ngModel)]="editInputValue" class="input" />
+            <div class="flex gap-2">
+              <button type="button" (click)="editingName.set(null)" class="btn btn-ghost btn-compact">
+                Cancelar
+              </button>
+              <button type="button" (click)="saveEdit(pm)" class="btn btn-primary btn-compact">
+                Guardar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div>
+            <span class="block text-[10px] font- uppercase tracking-[0.8px] text-brand">
+              Método disponible
+            </span>
+            <strong class="block text-[16px] font-extrabold text-ink">{{ pm.name }}</strong>
+            <span class="text-[12px] text-muted">
+              {{ pm.active ? 'Visible en checkout para los clientes' : 'Oculto temporalmente en checkout' }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="startEdit(pm)" class="btn btn-secondary btn-compact">
+              <app-icon name="edit" [size]="14" />
+              <span>Editar</span>
+            </button>
+            <button type="button" (click)="toggleMethod(pm)" class="btn btn-ghost btn-compact">
+              <app-icon name="eye" [size]="14" />
+              <span>{{ pm.active ? 'Ocultar' : 'Mostrar' }}</span>
+            </button>
+          </div>
+        }
+      </article>
+    }
+  </div>
+</main>

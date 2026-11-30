@@ -1,0 +1,217 @@
+<main class="content-narrow">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Perfil de cliente</p>
+      <h1>Mi cuenta</h1>
+      <p class="m-0 text-muted">Administra tus datos de contacto, direcciones y seguridad.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-7 max-[780px]:grid-cols-1">
+    <!-- Left Column: 3 Form Cards -->
+    <div class="grid gap-4">
+      <!-- CARD 1: DATOS PERSONALES -->
+      <section class="form-card">
+        <div class="mb-4 flex items-center gap-3.5">
+          <span class="grid size-[42px] shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+            <app-icon name="user" [size]="20" />
+          </span>
+          <div>
+            <h2 class="m-0 text-[18px] font-extrabold text-ink">Datos personales</h2>
+            <p class="m-0 text-[13px] text-muted">Información para tus comprobantes y contacto</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Correo electrónico</label>
+            <input type="email" [(ngModel)]="email" class="input" />
+          </div>
+          <div class="field">
+            <label>Celular</label>
+            <input type="tel" [(ngModel)]="phone" class="input" />
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 2: MIS DIRECCIONES -->
+      <section class="form-card">
+        <div class="mb-4 flex items-center gap-3.5">
+          <span class="grid size-[42px] shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+            <app-icon name="pin" [size]="20" />
+          </span>
+          <div>
+            <h2 class="m-0 text-[18px] font-extrabold text-ink">Mis direcciones</h2>
+            <p class="m-0 text-[13px] text-muted">Elige tu dirección principal de entrega</p>
+          </div>
+        </div>
+
+        <div class="grid gap-3 mb-4">
+          @for (row of addressRows(); track $index; let idx = $index) {
+            <div>
+              <div class="flex items-end gap-2.5">
+                <!-- Address Field + Custom Primary Radio -->
+                <div class="flex-1 min-w-0">
+                  <div class="mb-1.5 flex items-center justify-between">
+                    <button
+                      type="button"
+                      (click)="setPrimary(idx)"
+                      class="inline-flex items-center gap-2 text-[12px] font-extrabold text-ink"
+                    >
+                      <span
+                        [class]="row.isPrimary
+                          ? 'grid size-[18px] place-items-center rounded-full border-[5px] border-brand bg-white'
+                          : 'size-[18px] rounded-full border border-[#cdbcb3] bg-white'"
+                      ></span>
+                      <span [class.text-brand]="row.isPrimary" [class.text-muted]="!row.isPrimary">
+                        {{ row.isPrimary ? 'Principal' : 'Marcar como principal' }}
+                      </span>
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    [(ngModel)]="row.address"
+                    [readonly]="!row.editing"
+                    [class]="row.editing
+                      ? 'input'
+                      : 'input bg-[#fbf7f4] text-muted cursor-default'"
+                  />
+                </div>
+
+                <!-- Edit / Confirm Button (42x42 soft orange) -->
+                <button
+                  type="button"
+                  (click)="toggleEditRow(idx)"
+                  class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-brand-soft text-brand hover:bg-brand hover:text-white transition"
+                  [title]="row.editing ? 'Guardar dirección' : 'Editar dirección'"
+                >
+                  <app-icon [name]="row.editing ? 'check' : 'edit'" [size]="17" />
+                </button>
+
+                <!-- Trash Button (only when multiple addresses) -->
+                @if (addressRows().length > 1) {
+                  <button
+                    type="button"
+                    (click)="removeAddress(idx)"
+                    class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fbf7f4] text-muted hover:bg-[#fff0ee] hover:text-[#c4362d] transition"
+                    title="Eliminar dirección"
+                  >
+                    <app-icon name="trash" [size]="17" />
+                  </button>
+                }
+              </div>
+
+              @if (row.error) {
+                <p class="m-0 mt-1 text-[12px] font-bold text-[#a62f27]">{{ row.error }}</p>
+              }
+            </div>
+          }
+        </div>
+
+        <button type="button" (click)="openAddModal()" class="btn btn-secondary">
+          <app-icon name="plus" [size]="16" />
+          Agregar dirección
+        </button>
+      </section>
+
+      <!-- CARD 3: CAMBIAR CONTRASEÑA -->
+      <section class="form-card">
+        <div class="mb-4 flex items-center gap-3.5">
+          <span class="grid size-[42px] shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+            <app-icon name="edit" [size]="20" />
+          </span>
+          <div>
+            <h2 class="m-0 text-[18px] font-extrabold text-ink">Cambiar contraseña</h2>
+            <p class="m-0 text-[13px] text-muted">Déjalo vacío si no deseas modificarla.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-[520px]:grid-cols-1">
+          <div class="field">
+            <label>Contraseña actual</label>
+            <input type="password" [(ngModel)]="currentPassword" placeholder="••••••••" class="input" />
+          </div>
+          <div class="field">
+            <label>Nueva contraseña</label>
+            <input type="password" [(ngModel)]="newPassword" placeholder="Mín. 6 caracteres" class="input" />
+          </div>
+          <div class="field">
+            <label>Confirmar nueva</label>
+            <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la nueva" class="input" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Sticky Save Sidebar -->
+    <aside class="summary-card">
+      <h2 class="m-0 mb-3.5 text-[19px] font-extrabold tracking-tight text-ink">
+        Guardar cambios
+      </h2>
+
+      <div class="mb-4 flex items-center gap-2 rounded-[11px] bg-[#fbf7f4] p-3 text-[12px] font-semibold text-muted">
+        <app-icon name="info" [size]="15" class="text-brand shrink-0" />
+        <span>Tus datos se actualizarán.</span>
+      </div>
+
+      @if (saveError()) {
+        <div class="mb-3.5 flex items-center gap-2 rounded-[11px] bg-[#fff0ee] px-3 py-2.5 text-xs font-bold text-[#a62f27]">
+          <app-icon name="info" [size]="16" />
+          <span>{{ saveError() }}</span>
+        </div>
+      }
+
+      @if (saveSuccess()) {
+        <div class="mb-3.5 flex items-center gap-2 rounded-[11px] bg-success-soft px-3 py-2.5 text-xs font-bold text-success">
+          <app-icon name="check" [size]="16" />
+          <span>{{ saveSuccess() }}</span>
+        </div>
+      }
+
+      <button type="button" (click)="saveChanges()" class="btn btn-primary btn-full">
+        Guardar cambios
+      </button>
+    </aside>
+  </div>
+</main>
+
+<!-- Add Address Modal -->
+@if (addModalOpen()) {
+  <div class="modal-backdrop" (click)="addModalOpen.set(false)">
+    <div class="modal max-w-[540px] text-left" (click)="$event.stopPropagation()">
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p class="eyebrow">Nueva ubicación</p>
+          <h3 class="m-0 text-[22px] font-extrabold tracking-tight text-ink">Agregar dirección</h3>
+        </div>
+        <button type="button" (click)="addModalOpen.set(false)" class="icon-btn">
+          <app-icon name="close" [size]="19" />
+        </button>
+      </div>
+
+      <div class="field mb-4">
+        <label>Dirección completa</label>
+        <input
+          type="text"
+          [(ngModel)]="modalAddress"
+          placeholder="Ej. Calle Las Begonias 516, San Isidro"
+          class="input"
+        />
+        @if (modalError()) {
+          <span class="text-[12px] font-bold text-[#a62f27]">{{ modalError() }}</span>
+        }
+      </div>
+
+      <div class="flex justify-end gap-2.5">
+        <button type="button" (click)="addModalOpen.set(false)" class="btn btn-ghost">
+          Cancelar
+        </button>
+        <button type="button" (click)="confirmAddAddress()" class="btn btn-primary">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+}

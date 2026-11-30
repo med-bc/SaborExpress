@@ -1,0 +1,428 @@
+<main class="content-narrow">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Último paso</p>
+      <h1>Confirma tu pedido</h1>
+      <p class="m-0 text-muted">Revisa la entrega y elige cómo pagar.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-7 max-[780px]:grid-cols-1">
+    <!-- Left Column: 3 Step Cards -->
+    <div class="grid gap-4">
+      <!-- STEP 1: DELIVERY ADDRESS -->
+      <section class="form-card">
+        <div class="mb-4 flex items-center gap-3.5">
+          <span class="grid size-[42px] shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+            <app-icon name="pin" [size]="20" />
+          </span>
+          <div>
+            <h2 class="m-0 text-[18px] font-extrabold text-ink">Dirección de entrega</h2>
+            <p class="m-0 text-[13px] text-muted">¿A dónde llevamos tu pedido?</p>
+          </div>
+        </div>
+
+        <!-- Selected Address Strip -->
+        <div class="mb-3.5 flex items-center justify-between gap-3 rounded-[12px] border border-[#f5d5c3] bg-brand-soft p-3.5 max-[520px]:flex-col max-[520px]:items-stretch">
+          <div class="min-w-0">
+            <span class="block text-[10px] font- uppercase tracking-[0.8px] text-brand">
+              Dirección seleccionada
+            </span>
+            <p class="m-0 mt-0.5 truncate text-[14px] font-extrabold text-ink">
+              {{ selectedAddress() || 'Aún no has seleccionado una dirección' }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            (click)="openAddressModal()"
+            class="btn btn-secondary btn-compact shrink-0 max-[520px]:w-full"
+          >
+            Cambiar dirección
+          </button>
+        </div>
+
+        <!-- District Selector Grid -->
+        <div class="grid grid-cols-[1.6fr_.8fr] gap-3 max-[780px]:grid-cols-1">
+          <div class="field">
+            <label>Distrito</label>
+            <select
+              [ngModel]="selectedDistrictName()"
+              (ngModelChange)="onDistrictChange($event)"
+              class="input"
+            >
+              <option value="" disabled>Selecciona un distrito...</option>
+              @for (z of zones(); track z.district) {
+                <option [value]="z.district">
+                  {{ z.district }} — S/ {{ z.deliveryFee.toFixed(2) }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Delivery Quote Banner -->
+        @if (!cart.selectedZone()) {
+          <div class="mt-3.5 flex items-center justify-between gap-3 rounded-[12px] bg-[#f8f1ec] px-3.5 py-3 text-[13px] text-muted">
+            <span class="flex items-center gap-2 font-semibold">
+              <app-icon name="bike" [size]="18" />
+              Selecciona un distrito para calcular el envío
+            </span>
+            <span class="font-extrabold">Por calcular</span>
+          </div>
+        } @else {
+          <div class="mt-3.5 flex items-center justify-between gap-3 rounded-[12px] border border-[#bce5cf] bg-success-soft px-3.5 py-3 text-[13px] text-success">
+            <span class="flex items-center gap-2 font-bold">
+              <app-icon name="bike" [size]="18" />
+              Envío a {{ cart.selectedZone()?.district }}
+            </span>
+            <span class="font-extrabold">S/ {{ cart.deliveryFee().toFixed(2) }}</span>
+          </div>
+        }
+
+        @if (addressError()) {
+          <div class="mt-3 flex items-center gap-2 rounded-[11px] bg-[#fff0ee] px-3 py-2.5 text-xs font-bold text-[#a62f27]">
+            <app-icon name="info" [size]="16" />
+            <span>{{ addressError() }}</span>
+          </div>
+        }
+      </section>
+
+      <!-- STEP 2: PAYMENT METHOD -->
+      <section class="form-card">
+        <div class="mb-4 flex items-center gap-3.5">
+          <span class="grid size-[42px] shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+            <app-icon name="cart" [size]="20" />
+          </span>
+          <div>
+            <h2 class="m-0 text-[18px] font-extrabold text-ink">Método de pago</h2>
+            <p class="m-0 text-[13px] text-muted">Elige tu forma preferida de pago seguro</p>
+          </div>
+        </div>
+
+        <!-- Payment Options Grid (3 columns desktop, 1 mobile) -->
+        <div class="grid grid-cols-3 gap-[9px] max-[780px]:grid-cols-1">
+          @for (pm of paymentMethods(); track pm.name) {
+            <button
+              type="button"
+              (click)="selectPayment(pm.name)"
+              [class]="selectedPayment() === pm.name
+                ? 'flex min-h-[84px] flex-col justify-between rounded-[11px] border-2 border-brand bg-brand-soft/65 p-3 text-left transition'
+                : 'flex min-h-[84px] flex-col justify-between rounded-[11px] border border-line bg-white p-3 text-left hover:border-brand/50 transition'"
+            >
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-[13px] font-extrabold text-ink leading-snug">{{ pm.name }}</span>
+                <span
+                  [class]="selectedPayment() === pm.name
+                    ? 'grid size-4 shrink-0 place-items-center rounded-full border-4 border-brand bg-white'
+                    : 'size-4 shrink-0 rounded-full border border-[#cdbcb3] bg-white'"
+                ></span>
+              </div>
+              <span class="mt-2 block text-[10px] font-semibold text-muted">
+                {{ getPaymentHelper(pm.name) }}
+              </span>
+            </button>
+          }
+        </div>
+
+        <!-- Conditional Subform: YAPE / PLIN -->
+        @if (isYapeOrPlin()) {
+          <div class="mt-4 rounded-[13px] border border-line bg-[#fffaf6] p-4">
+            <p class="m-0 mb-3 text-[13px] font-extrabold text-ink">
+              Aprobación {{ selectedPayment() }}
+            </p>
+            <div class="form-grid">
+              <div class="field">
+                <label>Celular asociado</label>
+                <input
+                  type="tel"
+                  [(ngModel)]="yapePhone"
+                  maxlength="9"
+                  placeholder="999 888 777"
+                  class="input"
+                />
+              </div>
+              <div class="field">
+                <label>Código de aprobación (6 dígitos)</label>
+                <input
+                  type="text"
+                  [(ngModel)]="yapeApprovalCode"
+                  maxlength="6"
+                  placeholder="123456"
+                  class="input"
+                />
+              </div>
+            </div>
+            <p class="m-0 mt-2.5 text-[11px] text-muted">
+              Encuentra el código de aprobación en el comprobante de tu app {{ selectedPayment() }}.
+            </p>
+          </div>
+        }
+
+        <!-- Conditional Subform: CREDIT / DEBIT CARD -->
+        @if (isCard()) {
+          <div class="mt-4 rounded-[13px] border border-line bg-[#fffaf6] p-4">
+            <div class="grid gap-3">
+              <div class="field">
+                <label>Nombre del titular</label>
+                <input
+                  type="text"
+                  [(ngModel)]="cardName"
+                  placeholder="Como figura en la tarjeta"
+                  class="input"
+                />
+              </div>
+
+              <div class="field">
+                <label>Número de tarjeta</label>
+                <input
+                  type="text"
+                  [ngModel]="cardNumber"
+                  (ngModelChange)="formatCardNumber($event)"
+                  maxlength="19"
+                  placeholder="0000 0000 0000 0000"
+                  class="input"
+                />
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label>Vencimiento (MM/AA)</label>
+                  <input
+                    type="text"
+                    [ngModel]="cardExpiry"
+                    (ngModelChange)="formatExpiry($event)"
+                    maxlength="5"
+                    placeholder="08/28"
+                    class="input"
+                  />
+                </div>
+                <div class="field">
+                  <label>CVV</label>
+                  <input
+                    type="password"
+                    [(ngModel)]="cardCvv"
+                    maxlength="4"
+                    placeholder="123"
+                    class="input"
+                  />
+                </div>
+              </div>
+            </div>
+            <p class="m-0 mt-2.5 text-[11px] text-muted">
+              Tus datos viajan cifrados. Nunca almacenamos el número de tarjeta ni el CVV.
+            </p>
+          </div>
+        }
+
+        <!-- Conditional Subform: CASH DEPOSIT TICKET -->
+@if (isCashDeposit() && cashTicket(); as ticket) {
+  <div class="mt-4 rounded-[13px] border border-line bg-[#fffaf6] p-4">
+    <div class="mb-2 flex items-center gap-2 text-[13px] font-extrabold text-ink">
+      <app-icon name="info" [size]="17" class="text-brand" />
+      <span>Ticket de depósito en efectivo</span>
+    </div>
+    <p class="m-0 mb-3 text-[12px] text-muted">
+      Acércate a cualquier agente PagoEfectivo, OXXO Pay o SafetyPay con el siguiente código:
+    </p>
+    <div class="rounded-[12px] border border-dashed border-[#cdbcb3] bg-white p-3.5 text-center">
+      <span class="block text-[11px] font-bold uppercase tracking-wider text-muted">
+        Código de pago CIP
+      </span>
+      <strong class="my-1 block text-[22px] font-extrabold tracking-widest text-brand">
+        {{ ticket.reference }}
+      </strong>
+      <span class="text-[12px] font-semibold text-[#825b17]">
+        Paga antes del {{ ticket.formattedDeadline }}
+      </span>
+    </div>
+  </div>
+}
+
+@if (paymentError()) {
+  <div class="mt-3 flex items-center gap-2 text-xs text-red-600">
+    <app-icon name="info" [size]="16" />
+    <span>{{ paymentError() }}</span>
+  </div>
+}
+
+<!-- Order Notes -->
+<div class="mt-5">
+  <div class="mb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <app-icon name="edit" [size]="20" />
+      <div>
+        <h3 class="text-sm font-bold text-ink">Notas para el pedido</h3>
+        <span class="text-xs text-muted">Opcional · Indicaciones adicionales</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative">
+    <textarea
+      [(ngModel)]="notes"
+      maxlength="180"
+      placeholder="Ej. Tocar timbre 302, sin cubiertos, ají aparte..."
+      class="input textarea pb-7"
+    ></textarea>
+    <span class="absolute bottom-2 right-3 text-[11px] text-muted">
+      {{ notes.length }}/180
+    </span>
+  </div>
+</div>
+
+<!-- Order Summary -->
+<div class="mt-6 border-t border-line pt-4">
+  <h3 class="mb-3 text-base font-extrabold text-ink">Tu pedido</h3>
+
+  <div class="space-y-2 text-sm">
+    @for (item of cart.selectedItems(); track item.product.id) {
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-bold">{{ item.quantity }}×</span>
+          <span>{{ item.product.name }}</span>
+        </div>
+        <span>S/ {{ (item.product.price * item.quantity).toFixed(2) }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="mt-4 space-y-1.5 border-t border-line pt-3 text-sm">
+    <div class="flex justify-between text-muted">
+      <span>Subtotal</span>
+      <span>S/ {{ cart.subtotal().toFixed(2) }}</span>
+    </div>
+    <div class="flex justify-between text-muted">
+      <span>{{ cart.selectedZone() ? 'Delivery (' + cart.selectedZone()?.district + ')' : 'Delivery' }}</span>
+      <span>{{ cart.selectedZone() ? 'S/ ' + cart.deliveryFee().toFixed(2) : 'Por calcular' }}</span>
+    </div>
+    <div class="flex justify-between pt-2 text-base font-extrabold text-ink">
+      <span>Total a pagar</span>
+      <span>S/ {{ cart.total().toFixed(2) }}</span>
+    </div>
+  </div>
+
+  <div class="mt-5 space-y-2.5">
+    <button
+      type="button"
+      (click)="placeOrder()"
+      [disabled]="submitting()"
+      class="btn btn-primary btn-full"
+    >
+      {{ submitting() ? 'Generando orden...' : 'Generar orden' }}
+    </button>
+
+    <button type="button" (click)="goToMenu()" class="btn btn-ghost btn-full flex items-center justify-center gap-1.5">
+      <app-icon name="back" [size]="16" />
+      <span>Modificar mi carrito</span>
+    </button>
+  </div>
+
+  <p class="mt-2.5 text-center text-xs text-muted">
+    Al confirmar recibirás tu código de pedido.
+  </p>
+</div>
+
+<!-- Address Modal -->
+@if (addressModalOpen()) {
+  <div class="modal-backdrop" (click)="addressModalOpen.set(false)">
+    <div class="modal max-w-[540px] text-left" (click)="$event.stopPropagation()">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase text-brand">Entrega</span>
+          <h3 class="text-lg font-extrabold text-ink">Seleccionar dirección</h3>
+        </div>
+        <button type="button" (click)="addressModalOpen.set(false)" class="icon-btn">
+          <app-icon name="close" [size]="19" />
+        </button>
+      </div>
+
+      @if (savedAddresses().length > 0) {
+        <div class="mb-4 space-y-2">
+          @for (addr of savedAddresses(); track addr; let idx = $index) {
+            <button
+              type="button"
+              (click)="chooseSavedAddress(addr)"
+              [class]="selectedAddress() === addr
+                ? 'flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[12px] border-2 border-brand bg-brand-soft/65 px-3.5 py-2.5 text-left transition'
+                : 'flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[12px] border border-line bg-white px-3.5 py-2.5 text-left hover:border-brand/50 transition'"
+            >
+              <div class="flex items-center gap-2.5">
+                <app-icon name="pin" [size]="17" class="text-brand" />
+                <span class="text-sm font-medium text-ink">{{ addr }}</span>
+              </div>
+              @if (idx === 0) {
+                <span class="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">
+                  Principal
+                </span>
+              }
+            </button>
+          }
+        </div>
+      }
+
+      <div class="border-t border-line pt-4">
+        <label class="mb-1.5 block text-sm font-bold text-ink">Registrar nueva dirección</label>
+        <input
+          type="text"
+          [(ngModel)]="newAddressInput"
+          placeholder="Ej. Av. Benavides 1234, Dpto 401"
+          class="input"
+        />
+        <p class="mt-1 text-xs text-muted">
+          Incluye calle, número y referencia si es necesario.
+        </p>
+
+        @if (newAddressError()) {
+          <p class="mt-1.5 text-xs font-medium text-red-600">{{ newAddressError() }}</p>
+        }
+
+        <button type="button" (click)="saveAndUseNewAddress()" class="btn btn-primary btn-full mt-3.5">
+          Guardar y usar esta dirección
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Confirmed Order Modal/View -->
+@if (confirmedOrder(); as ord) {
+  <div class="modal-backdrop">
+    <div class="modal max-w-[460px] text-center">
+      <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+        <app-icon name="check" [size]="36" />
+      </div>
+
+      <span class="text-xs font-bold uppercase tracking-wider text-brand">Orden generada</span>
+      <h2 class="mt-1 text-xl font-extrabold text-ink">¡Ya estamos cocinando!</h2>
+      <p class="mt-1 text-xs text-muted">
+        Código de pedido: <strong>{{ ord.id }}</strong> · Pago: {{ ord.payment }}
+      </p>
+
+      @if (ord.paymentReference && ord.paymentDeadline) {
+        <div class="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+          Pago pendiente en agente: Código <strong>{{ ord.paymentReference }}</strong>. Completa el depósito antes del vencimiento para confirmar el despacho.
+        </div>
+      } @else {
+        <p class="mt-3 text-xs font-medium text-green-700">
+          Comprobante registrado correctamente.
+        </p>
+      }
+
+      <div class="my-4 flex items-center justify-center gap-2 rounded-lg bg-surface py-2.5 text-xs font-semibold text-ink">
+        <app-icon name="clock" [size]="17" class="text-brand" />
+        <span>Tiempo estimado de entrega: 30 – 40 min</span>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" (click)="goToOrders()" class="btn btn-primary btn-full">
+          Seguir mi pedido
+        </button>
+        <button type="button" (click)="goToMenu()" class="btn btn-ghost btn-full">
+          Volver al menú
+        </button>
+      </div>
+    </div>
+  </div>
+}

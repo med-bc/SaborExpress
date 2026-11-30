@@ -1,0 +1,168 @@
+<main class="content">
+  <!-- Hero Banner -->
+  <section class="relative mb-[30px] flex min-h-[300px] items-center overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,#bd3a0b,#e75c19)] px-[7%] py-[52px] text-white shadow-[0_18px_45px_rgb(140_48_13_/_18%)] max-[780px]:min-h-[270px] max-[780px]:px-6 max-[520px]:min-h-[300px] max-[520px]:items-start">
+    <!-- Decorative Circle Outline -->
+    <div class="pointer-events-none absolute right-[1.5%] aspect-square w-[42%] rounded-full border border-white/15 max-[780px]:right-[-15%] max-[780px]:w-[50%] max-[520px]:hidden"></div>
+
+    <div class="relative z- w-[58%] max-[780px]:w-[70%] max-[520px]:w-[92%]">
+      <p class="mb-2 text-[12px] font- uppercase tracking-[1.2px] text-[#ffd4bf]">
+        Sabor peruano al instante
+      </p>
+      <h1 class="m-0 mb-3.5 text-[clamp(38px,4.5vw,61px)] font-extrabold leading-[1.02] tracking-[-2px] text-white">
+        Pide lo que más te provoca hoy
+      </h1>
+      <p class="m-0 max-w-[570px] text-[15px] leading-relaxed text-[#ffeae0]">
+        Platos criollos, pizzas artesanales y burgers preparados al momento. Entrega rápida a todo Lima Sur y Lima Moderna.
+      </p>
+    </div>
+
+    <div class="absolute right-[3%] aspect-square w-[39%] rotate-[5deg] overflow-hidden rounded-full border-[8px] border-white/20 shadow-[0_25px_45px_rgb(75_23_4_/_35%)] max-[780px]:right-[-13%] max-[780px]:w-[46%] max-[520px]:right-[-50px] max-[520px]:bottom-[-70px] max-[520px]:w-[190px]">
+      <img
+        class="h-full w-full object-cover"
+        src="/images/lomo-saltado.jpg"
+        alt="Lomo saltado servido al momento"
+      />
+    </div>
+  </section>
+
+  <!-- Category Pills + Search Toolbar -->
+  <div class="mb-[34px] flex items-center justify-between gap-[18px] max-[780px]:grid">
+    <!-- Category Strip (row 2 on <=780px) -->
+    <div class="flex gap-[9px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[780px]:order-2">
+      <button
+        type="button"
+        (click)="selectedCategory.set('Todos')"
+        [class]="selectedCategory() === 'Todos'
+          ? 'h-[42px] shrink-0 rounded-full bg-brand px-[18px] text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgb(217_72_15_/_22%)] transition'
+          : 'h-[42px] shrink-0 rounded-full border border-line bg-white px-[18px] text-[13px] font-bold text-muted hover:border-brand hover:text-brand transition'"
+      >
+        Todos
+      </button>
+
+      @for (cat of categories(); track cat.name) {
+        <button
+          type="button"
+          (click)="selectedCategory.set(cat.name)"
+          [class]="selectedCategory() === cat.name
+            ? 'h-[42px] shrink-0 rounded-full bg-brand px-[18px] text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgb(217_72_15_/_22%)] transition'
+            : 'h-[42px] shrink-0 rounded-full border border-line bg-white px-[18px] text-[13px] font-bold text-muted hover:border-brand hover:text-brand transition'"
+        >
+          {{ cat.name }}
+        </button>
+      }
+    </div>
+
+    <!-- Search Input (row 1 full width on <=780px) -->
+    <label class="search-box max-[780px]:order-1 max-[780px]:w-full">
+      <app-icon name="search" [size]="18" />
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Buscar plato o ingrediente..."
+        class="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-[#9a8980]"
+      />
+      @if (searchQuery()) {
+        <button type="button" (click)="searchQuery.set('')" class="text-muted hover:text-ink">
+          <app-icon name="close" [size]="16" />
+        </button>
+      }
+    </label>
+  </div>
+
+  <!-- Section Heading & Match Count -->
+  <div class="mb-[18px] flex items-baseline justify-between gap-4">
+    <h2 class="m-0 text-[24px] font-extrabold tracking-[-0.7px] text-ink">
+      {{ selectedCategory() === 'Todos' ? 'Nuestros favoritos' : selectedCategory() }}
+    </h2>
+    <span class="text-[13px] font-bold text-muted">
+      {{ filteredProducts().length }} {{ filteredProducts().length === 1 ? 'opción' : 'opciones' }}
+    </span>
+  </div>
+
+  <!-- Product Grid or Empty State -->
+  @if (filteredProducts().length === 0) {
+    <app-empty-state
+      icon="search"
+      title="Aún no hay productos en esta categoría"
+      [message]="searchQuery()
+        ? 'No encontramos resultados para «' + searchQuery() + '». Prueba con otro término o limpia los filtros.'
+        : 'Por el momento no hay platos disponibles en esta sección.'"
+      actionLabel="Ver todo el menú"
+      (actionClick)="resetFilters()"
+    />
+  } @else {
+    <div class="grid grid-cols-4 gap-5 max-[1050px]:grid-cols-3 max-[780px]:grid-cols-2 max-[520px]:grid-cols-1 max-[520px]:gap-[13px]">
+      @for (product of filteredProducts(); track product.id) {
+        <article class="group flex flex-col overflow-hidden rounded-[18px] border border-line bg-white shadow-[0_7px_26px_rgb(80_46_31_/_5%)] transition duration-200 hover:-translate-y-1">
+          <!-- Product Image + Favorito Badge -->
+          <div class="relative h-[185px] max-[520px]:h-[210px] w-full overflow-hidden bg-[#f8f1ec]">
+            <img
+              [src]="product.image"
+              [alt]="product.name"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
+            />
+            @if (product.popular) {
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#fff5d7] px-2.5 py-1 text-[11px] font-extrabold text-gold shadow-xs">
+                <app-icon name="flame" [size]="12" /> Favorito
+              </span>
+            }
+          </div>
+
+          <!-- Product Info -->
+          <div class="flex flex-1 flex-col p-[17px]">
+            <span class="mb-1 text-[11px] font- uppercase tracking-[0.8px] text-brand">
+              {{ product.category.name }}
+            </span>
+            <h3 class="m-0 mb-1.5 text-[18px] font-extrabold tracking-[-0.4px] text-ink">
+              {{ product.name }}
+            </h3>
+            <p class="m-0 mb-4 h-[40px] overflow-hidden text-[13px] leading-[1.5] text-muted line-clamp-2">
+              {{ product.description }}
+            </p>
+
+            <!-- Bottom Price & Add / Stepper -->
+            <div class="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-[#f3eae5]">
+              <span class="text-[18px] font-extrabold text-ink">
+                S/ {{ product.price.toFixed(2) }}
+              </span>
+
+              @if (getQuantityInCart(product.id) === 0) {
+                <button
+                  type="button"
+                  (click)="addToCart(product)"
+                  class="btn btn-primary btn-compact"
+                >
+                  <app-icon name="plus" [size]="15" />
+                  Agregar
+                </button>
+              } @else {
+                <div class="inline-flex h-[37px] items-center gap-2 rounded-full bg-[#f8f1ec] px-1">
+                  <button
+                    type="button"
+                    (click)="updateQty(product.id, getQuantityInCart(product.id) - 1)"
+                    class="grid size-[29px] place-items-center rounded-full bg-white text-ink shadow-2xs hover:text-brand"
+                    aria-label="Disminuir"
+                  >
+                    <app-icon name="minus" [size]="14" />
+                  </button>
+                  <span class="min-w-[18px] text-center text-[13px] font-extrabold text-ink">
+                    {{ getQuantityInCart(product.id) }}
+                  </span>
+                  <button
+                    type="button"
+                    (click)="updateQty(product.id, getQuantityInCart(product.id) + 1)"
+                    class="grid size-[29px] place-items-center rounded-full bg-white text-ink shadow-2xs hover:text-brand"
+                    aria-label="Aumentar"
+                  >
+                    <app-icon name="plus" [size]="14" />
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

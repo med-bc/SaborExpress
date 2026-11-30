@@ -1,0 +1,238 @@
+<main class="grid min-h-screen grid-cols-[1.05fr_.95fr] bg-white max-[780px]:block max-[780px]:bg-canvas">
+  <!-- Left Marketing Panel (Desktop) -->
+  <section class="relative min-h-screen overflow-hidden bg-[url('/images/auth-background.jpg')] bg-cover bg-center max-[780px]:hidden">
+    <div class="absolute inset-0 bg-[linear-gradient(115deg,rgb(45_17_8_/_90%),rgb(87_25_7_/_65%))]"></div>
+
+    <div class="relative z-[1] flex h-full max-w-[650px] flex-col justify-center p-[10%] text-white">
+      <!-- Top Brand Mark -->
+      <a routerLink="/menu" class="absolute top-[42px] left-[10%] flex items-center gap-2.5 select-none">
+        <span class="grid size-[38px] place-items-center rounded-[11px] bg-brand text-white -rotate-[3deg]">
+          <app-icon name="flame" [size]="20" class="rotate-[3deg]" />
+        </span>
+        <span class="text-xl font- tracking-[-.6px]">
+          <span class="text-white">Sabor</span><span class="text-[#ff9c6e]">Express</span>
+        </span>
+      </a>
+
+      <p class="mb-3 text-[12px] font- uppercase tracking-[1.2px] text-[#ffb088]">
+        Delivery con sabor peruano
+      </p>
+      <h1 class="m-0 mb-5 text-[clamp(42px,4.5vw,68px)] font-extrabold leading-[.99] tracking-[-3px] text-white">
+        Tu antojo favorito, más cerca que nunca.
+      </h1>
+      <p class="m-0 mb-8 max-w-[490px] text-[16px] leading-relaxed text-[#f7e7dc]">
+        Pide pizzas artesanales, burgers criollas y platos peruanos recién preparados. Seguimiento en tiempo real desde nuestra cocina hasta tu puerta.
+      </p>
+
+      <div class="flex flex-wrap gap-3">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[13px] font-bold text-white backdrop-blur-xs">
+          <app-icon name="clock" [size]="16" /> 30–40 min
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[13px] font-bold text-white backdrop-blur-xs">
+          <app-icon name="pin" [size]="16" /> Tarifa sujeta a distrito
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Auth Form Panel -->
+  <section class="grid place-items-center overflow-y-auto p-10 max-[780px]:min-h-screen max-[780px]:items-start max-[780px]:p-6 max-[520px]:p-5">
+    <div class="w-full max-w-[530px] py-6 max-[780px]:pt-3">
+      <!-- Mobile Logo -->
+      <a routerLink="/menu" class="hidden max-[780px]:flex items-center gap-2.5 mb-12 select-none">
+        <span class="grid size-[38px] place-items-center rounded-[11px] bg-brand text-white -rotate-[3deg]">
+          <app-icon name="flame" [size]="20" class="rotate-[3deg]" />
+        </span>
+        <span class="text-xl font- tracking-[-.6px]">
+          <span class="text-ink">Sabor</span><span class="text-brand">Express</span>
+        </span>
+      </a>
+
+      <p class="eyebrow">{{ tab() === 'login' ? 'Bienvenido de vuelta' : 'Únete a SaborExpress' }}</p>
+      <h2 class="m-0 mb-1.5 text-[34px] max-[780px]:text-[30px] font-extrabold tracking-[-1.2px] text-ink">
+        {{ tab() === 'login' ? 'Inicia sesión' : 'Crea tu cuenta' }}
+      </h2>
+      <p class="m-0 text-sm text-muted">
+        {{ tab() === 'login'
+          ? 'Accede para gestionar tus pedidos, direcciones y favoritos.'
+          : 'Regístrate en segundos para pedir más rápido.' }}
+      </p>
+
+      <!-- Tabs -->
+      <div class="my-7 grid grid-cols-2 gap-1 rounded-xl bg-[#f7eee8] p-1">
+        <button
+          type="button"
+          (click)="switchTab('login')"
+          [class]="tab() === 'login'
+            ? 'h-[42px] rounded-[9px] bg-white text-sm font-extrabold text-ink shadow-xs transition'
+            : 'h-[42px] rounded-[9px] text-sm font-bold text-muted hover:text-ink transition'"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          type="button"
+          (click)="switchTab('register')"
+          [class]="tab() === 'register'
+            ? 'h-[42px] rounded-[9px] bg-white text-sm font-extrabold text-ink shadow-xs transition'
+            : 'h-[42px] rounded-[9px] text-sm font-bold text-muted hover:text-ink transition'"
+        >
+          Registrarme
+        </button>
+      </div>
+
+      <!-- Alerts -->
+      @if (errorMsg()) {
+        <div class="mb-4 flex items-center gap-2.5 rounded-[12px] border border-[#f5c7c3] bg-[#fff0ee] px-3.5 py-3 text-[13px] font-bold text-[#a62f27]">
+          <app-icon name="info" [size]="17" />
+          <span>{{ errorMsg() }}</span>
+        </div>
+      }
+      @if (successMsg()) {
+        <div class="mb-4 flex items-center gap-2.5 rounded-[12px] border border-[#bce5cf] bg-success-soft px-3.5 py-3 text-[13px] font-bold text-success">
+          <app-icon name="check" [size]="17" />
+          <span>{{ successMsg() }}</span>
+        </div>
+      }
+
+      <!-- LOGIN FORM -->
+      @if (tab() === 'login') {
+        <form (ngSubmit)="submitLogin()" class="grid gap-4">
+          <div class="field">
+            <label>Correo electrónico</label>
+            <input
+              type="email"
+              name="loginEmail"
+              [(ngModel)]="loginEmail"
+              placeholder="cliente@saborexpress.pe"
+              class="input"
+            />
+          </div>
+
+          <div class="field">
+            <label>Contraseña</label>
+            <input
+              type="password"
+              name="loginPassword"
+              [(ngModel)]="loginPassword"
+              placeholder="••••••••"
+              class="input"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full mt-1">
+            Ingresar
+          </button>
+
+          <button type="button" (click)="openRecovery()" class="btn btn-ghost btn-full text-[13px]">
+            ¿Olvidaste tu contraseña?
+          </button>
+        </form>
+      }
+
+      <!-- REGISTER FORM -->
+      @if (tab() === 'register') {
+        <form (ngSubmit)="submitRegister()" class="grid gap-4">
+          <div class="form-grid">
+            <div class="field">
+              <label>Nombre</label>
+              <input type="text" name="regName" [(ngModel)]="regName" placeholder="Ej. Camila" class="input" />
+            </div>
+            <div class="field">
+              <label>Apellido</label>
+              <input type="text" name="regLastName" [(ngModel)]="regLastName" placeholder="Ej. Torres" class="input" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Correo electrónico</label>
+            <input type="email" name="regEmail" [(ngModel)]="regEmail" placeholder="tu@correo.com" class="input" />
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Teléfono</label>
+              <input type="tel" name="regPhone" [(ngModel)]="regPhone" placeholder="999 888 777" class="input" />
+            </div>
+            <div class="field">
+              <label>Dirección (opcional)</label>
+              <input type="text" name="regAddress" [(ngModel)]="regAddress" placeholder="Av. Larco 450" class="input" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Contraseña</label>
+              <input type="password" name="regPassword" [(ngModel)]="regPassword" placeholder="Mínimo 6 caracteres" class="input" />
+            </div>
+            <div class="field">
+              <label>Confirmar contraseña</label>
+              <input type="password" name="regConfirm" [(ngModel)]="regConfirm" placeholder="Repite tu contraseña" class="input" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full mt-1">
+            Crear cuenta
+          </button>
+        </form>
+      }
+
+      <!-- Continue as Guest -->
+      <div class="mt-4">
+        <button type="button" (click)="continueAsGuest()" class="btn btn-secondary btn-full">
+          Continuar como invitado
+        </button>
+      </div>
+
+      <!-- Demo Access Note -->
+      <div class="mt-6 rounded-[14px] border border-[#f5d5c3] bg-brand-soft p-4 text-[12px] text-[#69483a]">
+        <div class="mb-1.5 flex items-center gap-2 font-extrabold text-brand">
+          <app-icon name="info" [size]="16" />
+          <span>Accesos de demostración</span>
+        </div>
+        <ul class="m-0 grid gap-1 pl-5 list-disc">
+          <li><strong>Cliente:</strong> cliente@saborexpress.pe / cliente123</li>
+          <li><strong>Admin:</strong> admin@saborexpress.pe / admin123</li>
+          <li><strong>Cocina:</strong> cocina@saborexpress.pe / cocina123</li>
+          <li><strong>Delivery:</strong> delivery@saborexpress.pe / delivery123</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Password Recovery Modal -->
+@if (recoveryOpen()) {
+  <div class="modal-backdrop" (click)="recoveryOpen.set(false)">
+    <div class="modal max-w-[440px] text-left" (click)="$event.stopPropagation()">
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p class="eyebrow">Recuperación</p>
+          <h3 class="m-0 text-[22px] font-extrabold tracking-tight text-ink">Restablecer contraseña</h3>
+        </div>
+        <button type="button" (click)="recoveryOpen.set(false)" class="icon-btn">
+          <app-icon name="close" [size]="19" />
+        </button>
+      </div>
+
+      @if (recError()) {
+        <div class="mb-3 flex items-center gap-2 rounded-[11px] bg-[#fff0ee] px-3 py-2.5 text-xs font-bold text-[#a62f27]">
+          <app-icon name="info" [size]="16" />
+          <span>{{ recError() }}</span>
+        </div>
+      }
+
+      <div class="grid gap-3.5">
+        <div class="field">
+          <label>Correo registrado</label>
+          <input type="email" [(ngModel)]="recEmail" placeholder="tu@correo.com" class="input" />
+        </div>
+        <div class="field">
+          <label>Nueva contraseña</label>
+          <input type="password" [(ngModel)]="recPassword" placeholder="Mínimo 6 caracteres" class="input" />
+        </div>
+        <button type="button" (click)="submitRecovery()" class="btn btn-primary btn-full mt-1">Actualizar contraseña
+        </button>
+      </div>
+    </div>
+  </div>  
+}
