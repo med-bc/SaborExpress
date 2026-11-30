@@ -14,7 +14,7 @@ import { environment } from '../../environments/environment';
 })
 export class CatalogService {
   private http = inject(HttpClient);
-  private readonly apiUrl = '${environment.apiUrl}/catalog';
+  private readonly apiUrl = `${environment.apiUrl}/catalog`;
 
   // Customer endpoints
   getActiveProducts(): Observable<Product[]> {

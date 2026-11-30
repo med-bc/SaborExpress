@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 })
 export class OrderService {
   private http = inject(HttpClient);
-  private readonly apiUrl = '${environment.apiUrl}/orders';
+  private readonly apiUrl = `${environment.apiUrl}/orders`;
 
   getOrders(userId?: string): Observable<Order[]> {
     let params = new HttpParams();

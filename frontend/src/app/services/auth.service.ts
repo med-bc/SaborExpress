@@ -18,7 +18,7 @@ export interface RegisterPayload {
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private readonly apiUrl = '${environment.apiUrl}/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly storageKey = 'sabor-session-user';
 
   currentUser = signal<AppUser | null>(this.loadStoredUser());
